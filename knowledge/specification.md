@@ -30,7 +30,7 @@ Purpose, parameters and settled decisions are what this vault instance decided. 
 |---|---|
 | Controlled topic set | {{TOPICS}} <!-- becomes the MOC set in 30_assertions/ --> |
 | Active source types | {{SOURCE_TYPES}} <!-- document, publication, data --> |
-| Output genre | {{GENRE}} <!-- strategy, proposal, report, scholarly synthesis --> |
+| Output genre | {{GENRE}} <!-- strategy, proposal, report, scholarly synthesis; one row per output where the vault serves several --> |
 | Chapter register | see [[knowledge/state]] |
 | Working language of content | {{LANGUAGE}} |
 | Verification role | {{VERIFICATION_ROLE}} <!-- role and institution --> |
@@ -39,7 +39,7 @@ Purpose, parameters and settled decisions are what this vault instance decided. 
 
 ## Style sheet
 
-<!-- Rules for the output prose, covering register, citation display and terminology choices. -->
+<!-- Rules for the output prose, covering register, citation display and terminology choices. A further output states under its own heading only where it differs from this style sheet. -->
 
 {{STYLE_SHEET}}
 

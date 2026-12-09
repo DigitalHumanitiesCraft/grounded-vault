@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-08-21"
-updated: "2026-10-04"
+updated: "2026-12-09"
 related: [schema, state, journal]
 ---
 
@@ -76,6 +76,11 @@ One distillate per source, produced as a three-stage chain:
 > source alone. Work only from the text given below.
 > One statement per anchor. Each statement stands on its own, is understandable
 > without its neighbours, and stays within the literal sense of the source.
+> Keep with each statement what the passage attaches to it: the speaker where
+> the passage reports what a document, its authors or another source say, the
+> date or state where it shows its matter at one time, and the set a count or
+> share runs over. Name the subject as the passage or its heading path names it.
+> Supply no referent, date or name the passage does not give.
 > Do not evaluate, do not interpret, do not infer, and do not merge this source
 > with any other; the vault synthesizes at a later layer.
 > No statement without a nameable source location. Where you cannot name one,
@@ -101,7 +106,7 @@ Assertions are where the vault synthesizes, one file per assertion, and the work
 
 1. Enter through the topic map of the topic and read every distillate whose `topics` names the topic, so that synthesis covers the sources the topic actually holds rather than the ones at hand.
 2. Gather the distillate statements that concern the same matter, across sources and across source types. A group is the unit an assertion is written from.
-3. Write one atomic assertion per group, carried jointly by the sources of that group. Atomic means one statement that cannot be split without losing its point.
+3. Write one atomic assertion per group, carried jointly by the sources of that group. Atomic means one statement that cannot be split without losing its point. Name the subject in the words of the grounding statements. Where they leave it unnamed, rework the distillate statement and do not complete the assertion.
 4. List in `grounding` every statement ID that supports the assertion, and say in the Support section what each anchor contributes. Where several statements of one source support it, each gets its own entry, because machine review judges per pair.
 5. Check each group for a displaced subject and apply the rule [[knowledge/schema]] § Assertion gives for the self-report and the state report.
 6. Where a group holds statements that cannot be reconciled, write two assertions instead of one, set both to `contested`, and link them to each other in `contested-with` on both sides. Assertion building is the only step that sets `contested`. A machine review verdict of *contradicts* is a finding that sends the pair back to this step, and verification alone resolves a contested pair by recording which side holds, after which the other side is removed or rewritten.

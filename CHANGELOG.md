@@ -4,6 +4,12 @@ What changed in the template, for anyone running an instance built from it.
 
 An entry is written when a change makes an existing instance do something or lets it do something new. Everything else stays in the git history, which is the complete record. Each entry names the date, what changed, and whether a running instance has to act. Versions are dates, because instances follow the template by commit rather than by release. The reasons behind template decisions are in [docs/decisions.md](docs/decisions.md).
 
+## 2026-12-09
+
+### Extraction keeps speaker, date, counted set and the subject's name
+
+The extraction prompt skeleton in `knowledge/operations.md` now tells the producer what the review prompts already demanded: a statement keeps the speaker, the date or state and the set a count runs over, and names its subject as the passage or its heading path names it. Assertion building names the subject in the words of the grounding statements and sends a missing name back to the distillate. A running instance has nothing to rework, and its next extractions follow the new skeleton once the invariant documents are updated. The specification and state templates note how a vault with several outputs lists them.
+
 ## 2026-11-04
 
 ### The project page generator is removed (act where an instance runs it)

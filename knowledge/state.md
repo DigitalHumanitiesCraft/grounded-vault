@@ -28,7 +28,7 @@ One row per source. The processing status runs `new` → `ingested` → `distill
 
 ## Chapter register
 
-One row per chapter of the output. A chapter whose file does not exist yet carries `planned`, and once the file exists the column mirrors its frontmatter status.
+One row per chapter of the output. A chapter whose file does not exist yet carries `planned`, and once the file exists the column mirrors its frontmatter status. Where the vault serves several outputs, the rows are grouped by output.
 
 | Chapter | File | Status | Notes |
 |---|---|---|---|

@@ -12,7 +12,7 @@ profile:
 status: draft
 language: en
 created: "2026-10-03"
-updated: "2026-10-04"
+updated: "2026-12-09"
 related: [index, specification, operations, state]
 ---
 
@@ -240,6 +240,8 @@ Every core statement carries exactly one grounding anchor into its source and en
   ```
 
   The script reads the data file of the Markdown representation, takes no arguments, and prints the stated result and nothing else to standard output. Validation re-runs it from the vault root and compares that output, with surrounding whitespace trimmed, character for character with the stated result, so any other formatting difference is a defect.
+
+A core statement names its subject in the words of its passage or heading path, so that an assertion built on it never has to supply the name. It keeps the speaker, the date or state and the counted set its passage attaches to the matter, as § Assertion sets out for the displaced subject.
 
 The Appraisal section is optional and holds the judgment of the source, covering the standing of its venue and its review, the strengths and limits of its method, its relevance to the output of this vault, and the position the vault takes towards it, as far as each applies to the source at hand. Saying what a source is worth is a different speech act from saying what it says, and the section separates the two so that a reader can tell evidence from opinion at a glance. The appraisal is the vault's own judgment and therefore a posit, so it carries no grounding obligation and no anchor of its own. It also mints no IDs, because every ID in a distillate is citable from the assertion layer. Validation raises `E-STATEMENT` on an ID minted anywhere but in the core statements, which is what keeps an appraisal from ever becoming grounding. Where an appraisal shapes the output, it enters as a posit footnote there.
 

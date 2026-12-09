@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-10-03"
-updated: "2026-10-04"
+updated: "2026-12-09"
 related: [specification, schema, operations, state, journal]
 ---
 
