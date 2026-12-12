@@ -12,11 +12,13 @@ Run the commands from the repository root. The example uses the repository tools
 
 ```sh
 uv sync --locked
-uv run python tools/inventory.py examples/prov-entity --write
+uv run python tools/inventory.py examples/prov-entity
 uv run python tools/validate.py examples/prov-entity
 uv run python tools/validate.py examples/prov-entity --chapter 40_output/01-entity-definition
 uv run python -m pytest tests/test_example.py
 ```
+
+The inventory command prints the table for comparison with the [saved inventory](knowledge/state.md#source-inventory). Adding `--write` replaces the marked table in that document. The whole-vault check includes the manifest and coverage checks omitted by `--chapter`.
 
 Validation checks structure and resolvable anchors. A clean chapter result establishes formal conformance. Human verification remains with the designated reader.
 
@@ -24,10 +26,10 @@ The committed distillate, assertion and chapter stand at `validated`. Formal val
 
 ## Review the supporting pairs
 
-Export the pairs into a directory outside the repository, then give each exported prompt to an independently instructed reviewer. Keep the producer's reasoning out of the review prompt. The placeholder paths below refer to local files selected for the review.
+Export the pairs into a directory outside the repository, then give each exported prompt to an independently instructed reviewer. Keep the producer's reasoning out of the review prompt. Set `PROMPTS` and `VERDICTS` to the absolute paths of the export and the returned JSONL file in your shell. Choose a new file for the export.
 
 ```sh
-uv run python tools/review.py emit examples/prov-entity --out <prompts.jsonl>
+uv run python tools/review.py emit examples/prov-entity --out "${PROMPTS:?}"
 ```
 
 Each exported record contains an `id`, its `prompt` and a `prompt_hash`. The hash binds the review to the exact prompt. Preserve the exported `id` and `prompt_hash` in the returned record, and supply the actual judgement. The response schema is:
@@ -39,8 +41,13 @@ Each exported record contains an `id`, its `prompt` and a `prompt_hash`. The has
 The allowed verdicts are `fully supports`, `partially supports`, `overreaches`, `contradicts` and `not in the text`. Only `fully supports` passes. An actual reviewer may instead return `response`, with the verdict on its first line and a justification after it. Record the reviewer and actual review date alongside the verdicts.
 
 ```sh
-uv run python tools/review.py judge examples/prov-entity --verdicts <verdicts.jsonl>
-uv run python tools/review.py judge examples/prov-entity --verdicts <verdicts.jsonl> --apply
+uv run python tools/review.py judge examples/prov-entity --verdicts "${VERDICTS:?}"
+```
+
+After inspecting the report, the following commands record genuine returned judgements and validate the instance again.
+
+```sh
+uv run python tools/review.py judge examples/prov-entity --verdicts "${VERDICTS:?}" --apply
 uv run python tools/validate.py examples/prov-entity
 ```
 

@@ -19,10 +19,10 @@ The former German blog chapter on the support gap was not retained when the sour
 
 ## Checks
 
-Run the instance checks from the repository root.
+Run the instance checks from the repository root. The inventory command prints the current table. Compare it with the [saved inventory](knowledge/state.md#source-inventory). Adding `--write` replaces the generated table. The chapter check covers the named output and omits the whole-vault manifest and coverage checks.
 
 ```text
-uv run python tools/inventory.py paper --write
+uv run python tools/inventory.py paper
 uv run python tools/validate.py paper
 uv run python tools/validate.py paper --chapter 40_output/grounded-vault-method
 ```

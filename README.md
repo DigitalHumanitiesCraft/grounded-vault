@@ -2,9 +2,9 @@
 
 A provenance-complete knowledge base architecture for humans and AI agents. A [Promptotyping](https://dhcraft.org/Promptotyping/) profile for evidence-grounded knowledge work.
 
-This repository is a template. Instantiate it for a project via `SETUP.md`. The full concept lives in [docs/concept.md](docs/concept.md), and what changed for existing instances is in [CHANGELOG.md](CHANGELOG.md).
+This repository is a template. Start a project with the [setup guide](SETUP.md). The full concept lives in [docs/concept.md](docs/concept.md), and what changed for existing instances is in [CHANGELOG.md](CHANGELOG.md).
 
-The instance under [paper/](paper/README.md) applies the architecture to its own internal method manuscript.
+For a complete chain, start with the [public worked example](examples/prov-entity/README.md). The [internal method instance](paper/README.md) has its own inventory and chapter register. Each validator invocation checks the vault named on the command line.
 
 ## Why
 
@@ -21,7 +21,7 @@ uv run python tools/validate.py examples/prov-entity --chapter 40_output/01-enti
 uv run python -m pytest tests
 ```
 
-Then follow `SETUP.md`, which lists the parameters an instance sets and carries a copy-paste prompt for the first agent session that fills them.
+These commands check the reference repository before instantiation. The root check covers the empty template. The chapter check covers one output of the public example. To include its source manifest and vault-wide coverage, run `uv run python tools/validate.py examples/prov-entity`.
 
 The empty template deliberately reports placeholder, empty-chain and missing-output warnings. The [public worked example](examples/prov-entity/README.md) follows a selected W3C PROV-DM excerpt through every content layer and gives the commands for source inventory, chapter validation and independent machine review. Its source is present locally and retains the W3C document terms. The synthetic fixtures in `tests/fixtures/` test the schema with fictional material.
 
@@ -54,7 +54,7 @@ The remaining folders lie across the chain rather than inside it.
 
 ## Checking
 
-Three instances check the vault, with strictly separated authority. Validation (`tools/validate.py`) judges resolvability and form, machine review by a language model judges whether a source location supports the statement built on it, and human verification alone establishes evidence. A status is only ever set by a check that actually ran, and a document never stands higher than the anchors it rests on. The terms are defined in `knowledge/index.md` § Terminology. The contracts, the finding codes, the chapter scope and the status discipline are set out in `knowledge/operations.md` § Check.
+The vault distinguishes three kinds of checks. Validation (`tools/validate.py`) judges resolvability and form, machine review by a language model judges whether a source location supports the statement built on it, and human verification alone establishes evidence. A status is only ever set by a check that actually ran, and a document never stands higher than the anchors it rests on. See the [terminology](knowledge/index.md#terminology) and the [check procedures](knowledge/operations.md#check) for finding codes, chapter scope and status changes.
 
 The Promptotyping manuscript divides checking into the same three positions under other names. What this repository calls validation, the check by a script, the manuscript calls verification, and the judgement of a person, here verification, is its scholarly validation. Machine review stands in the place of its agentic review, in a narrower form, because the reviewing LLM judges only the pair it is given.
 
