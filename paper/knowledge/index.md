@@ -174,7 +174,7 @@ A grounding relation that has passed verification. It is relational and delibera
 
 #### Status ladder
 
-The sequence `grounded` → `validated` → `verified`, with `contested` for assertions whose sources conflict and `superseded` for replaced distillates beside the ladder. A document's status is the minimum of the states of its anchors. `contested` is set by assertion building or review when sources conflict, and only verification resolves it.
+The sequence `grounded` → `validated` → `verified`, with `contested` for assertions whose sources conflict and `superseded` for replaced distillates beside the ladder. A document's status is the minimum of the states of its anchors. `contested` is set by assertion building when sources conflict, and only verification resolves it.
 
 #### Audit trail
 

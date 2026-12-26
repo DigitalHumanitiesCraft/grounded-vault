@@ -2,14 +2,14 @@
 title: Journal
 project:
   name: "Grounded Vault internal method manuscript"
-  repository: "https://github.com/DigitalHumanitiesCraft/grounded-vault"
+  repository: "https://github.com/DigitalHumanitiesCraft/grounded-vault/tree/main/paper"
 method:
   name: Promptotyping
   url: https://dhcraft.org/Promptotyping/
 status: active
 language: en
 created: 2026-08-21
-updated: 2026-10-04
+updated: 2026-12-26
 related: [specification, state]
 ---
 
@@ -99,3 +99,7 @@ The source repository `chpollin/grounded-vault-paper`, from which the foundation
 ## 2026-10-04, governance documents copied into the instance
 
 Index, schema and operations now exist as copies inside this instance, filled with its name, repository and dates, and a test holds every copy equal to the root document apart from those frontmatter values. The earlier choice to reference the root avoided a second copy but left the instance's wikilinks resolving to the uninstantiated template documents and left the root unable to describe an instance with three knowledge documents. The copy model is what every external instance has anyway, so the two nested instances now follow it too.
+
+## 2026-12-26, knowledge curation against project and independent review
+
+A Promptotyping curate pass (against the project plus an independent read-only review subagent, not grounded against outside sources) verified and corrected metadata drift in this instance: `repository` in `specification.md`, `state.md` and `journal.md` now matches `index.md`, the settled decisions in `specification.md` are restored to chronological order with the superseded 2026-08-21 governance entry marked, and the synced invariant copies reflect the updated template rules. The independent reviewer also flagged that `40_output/grounded-vault-method.md` reports the 2026-08-10 review figures without carrying over the caveats from the data distillates' Appraisal sections (transcription of agent reports without machine-readable logs, same-family reviewer limitation and retired chapter-level pairing); this stays open for the author's decision on whether to revise or freeze the manuscript.

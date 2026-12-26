@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from review import cut_pairs, read_verdicts
-from validate import validate
+from validate import _file_digests, validate
 
 REPO = Path(__file__).parents[1]
 EXAMPLE = REPO / "examples" / "prov-entity"
@@ -44,7 +44,7 @@ def test_example_retains_the_real_excerpt_and_immutable_source_hashes() -> None:
     manifest = json.loads((EXAMPLE / "manifest.json").read_text(encoding="utf-8"))
     for record in manifest["files"]:
         path = EXAMPLE / record["path"]
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == record["sha256"]
+        assert record["sha256"] in _file_digests(path)
     original = (EXAMPLE / "00_sources" / "prov-entity.txt").read_text(encoding="utf-8")
     representation = (
         EXAMPLE / "10_markdown" / "documents" / "prov-entity.md"

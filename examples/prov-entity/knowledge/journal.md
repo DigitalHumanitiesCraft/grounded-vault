@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-10-03"
-updated: "2026-10-03"
+updated: "2026-12-26"
 related: [specification, state]
 ---
 
@@ -41,3 +41,7 @@ A fresh-context Codex subagent judged only the exported source and assertion pro
 ## 2026-10-04, governance copies held equal to the root
 
 The copies of index, schema and operations are refreshed from the root and from now on held equal to it by `tests/test_instances.py`, so that a rule change at the root fails the suite until the copies follow. The example gains an action layer `CLAUDE.md` derived from the root one, with the template-only routing rows removed and the harness rules filled.
+
+## 2026-12-26, knowledge curation against project and independent review
+
+A Promptotyping curate pass (against the project plus an independent read-only review subagent, not grounded against outside sources) corrected `HOME.md` so checking state is attributed to document frontmatter rather than individual statements, updated `knowledge/state.md` to name the `uv run python tools/inventory.py examples/prov-entity --write` command, aligned frontmatter `updated` dates and synced the invariant knowledge copies from the root.

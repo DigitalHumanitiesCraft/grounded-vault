@@ -1545,3 +1545,57 @@ def test_dotdot_link_cannot_escape_its_layer_or_the_vault(tmp_path: Path) -> Non
     assert "30_assertions/metering-reduces-water-use" in _rels(
         report.errors, "E-ANCHOR"
     )
+
+
+def test_contested_dotdot_counterpart_emits_layer_error_alone(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    rel = "30_assertions/metering-reduces-water-use"
+    path = root / f"{rel}.md"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace("status: grounded", "status: contested").replace(
+            "contested-with: []",
+            'contested-with: ["[[30_assertions/../20_distillates/documents/report-garden-water-2026]]"]',
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert rel in _rels(report.errors, "E-LAYER")
+    assert rel not in _rels(report.errors, "E-CONTESTED")
+
+
+def test_fenced_code_footnote_and_block_id_syntax_are_ignored(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    (root / "manifest.json").unlink()
+    rep = root / "10_markdown" / "documents" / "report-garden-water-2026.md"
+    rep.write_text(
+        rep.read_text(encoding="utf-8") + "\n```markdown\nExample ^a1b2\n```\n",
+        encoding="utf-8",
+    )
+    chapter = root / "40_output" / "01-findings.md"
+    chapter.write_text(
+        chapter.read_text(encoding="utf-8").replace(
+            "## Findings\n",
+            "## Findings\n\nCode illustration.[^1]\n```markdown\nFootnote syntax [^99]\n```\n\n",
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert report.errors == []
+
+
+def test_posit_and_related_links_do_not_widen_chapter_scope(tmp_path: Path) -> None:
+    root = _vault_with_side_branch(tmp_path)
+    chapter = root / "40_output" / "01-findings.md"
+    chapter.write_text(
+        chapter.read_text(encoding="utf-8").replace(
+            "Open evidence question: site-level baseline data.",
+            "Compare [[30_assertions/side-branch]]. Open evidence question: site-level baseline data.",
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False, chapter=CHAPTER)
+    assert report.errors == []
+    assert report.warnings == []

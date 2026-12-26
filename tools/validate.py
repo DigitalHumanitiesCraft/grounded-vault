@@ -321,7 +321,14 @@ def parse_doc(path: Path, root: Path, report: Report) -> Doc | None:
     if not isinstance(fm, dict):
         report.error("E-FRONTMATTER", rel, "frontmatter is not a mapping")
         return None
-    blocks = [m.group(1) for line in body.splitlines() if (m := BLOCK_ID.search(line))]
+    blocks: list[str] = []
+    fence: str | None = None
+    for line in body.splitlines():
+        next_fence = update_fence(line, fence)
+        inside_fence = fence is not None or next_fence is not None
+        fence = next_fence
+        if not inside_fence and (m := BLOCK_ID.search(line)):
+            blocks.append(m.group(1))
     return Doc(path=path, rel=rel, fm=fm, body=body, blocks=blocks)
 
 
@@ -914,7 +921,12 @@ def _own_representation(doc: Doc, docs: dict[str, Doc]) -> str | None:
     comparison against a target that is not there would only repeat them.
     """
     target = representation_of(doc)
-    if target not in docs or not target.startswith(REPRESENTATION_LAYER):
+    normalized = _normalized_target(target) if target is not None else None
+    if (
+        target not in docs
+        or normalized is None
+        or not normalized.startswith(REPRESENTATION_LAYER)
+    ):
         return None
     return target
 
@@ -970,7 +982,9 @@ def _check_distillate(
         for target in anchored + [
             t
             for t, block in link_targets(line)
-            if block is None and t.startswith(SOURCE_LAYER)
+            if block is None
+            and (n := _normalized_target(t)) is not None
+            and n.startswith(SOURCE_LAYER)
         ]:
             _check_layer(
                 target, REPRESENTATION_LAYER, "distillate statement", doc, report
@@ -1014,7 +1028,13 @@ def _check_document_anchor(
         )
     for target in anchored:
         # A target outside the representation layer is E-LAYER's finding.
-        if own and target.startswith(REPRESENTATION_LAYER) and target != own:
+        normalized = _normalized_target(target)
+        if (
+            own
+            and normalized is not None
+            and normalized.startswith(REPRESENTATION_LAYER)
+            and target != own
+        ):
             report.error(
                 "E-STATEMENT",
                 doc.rel,
@@ -1126,7 +1146,8 @@ def _check_assertion(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
             "E-CONTESTED", doc.rel, "contested assertion without contested-with links"
         )
     for target in contested:
-        if not target.startswith(ASSERTION_LAYER):
+        normalized = _normalized_target(target)
+        if normalized is None or not normalized.startswith(ASSERTION_LAYER):
             continue
         other = docs.get(target)
         if other is None:
@@ -1202,7 +1223,14 @@ def _check_chapter(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
             if line.strip():
                 current = None
             body_lines.append(line)
-    refs = {m.group(1) for line in body_lines for m in FOOTNOTE_REF.finditer(line)}
+    refs: set[str] = set()
+    ref_fence: str | None = None
+    for line in body_lines:
+        next_fence = update_fence(line, ref_fence)
+        inside_fence = ref_fence is not None or next_fence is not None
+        ref_fence = next_fence
+        if not inside_fence:
+            refs.update(m.group(1) for m in FOOTNOTE_REF.finditer(line))
     for ref in sorted(refs - set(defs)):
         report.error("E-FOOTNOTE", doc.rel, f"footnote [^{ref}] used but never defined")
     for unused in sorted(set(defs) - refs):
@@ -1223,11 +1251,13 @@ def _check_chapter(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
                 grounded_assertions.add(target)
                 _check_layer(target, ASSERTION_LAYER, "chapter footnote", doc, report)
                 other = docs.get(target)
+                normalized = _normalized_target(target)
                 # A target outside the layer is E-LAYER's, a dead one E-ANCHOR's.
                 if (
                     other is not None
                     and other.fm.get("type") != "assertion"
-                    and target.startswith(ASSERTION_LAYER)
+                    and normalized is not None
+                    and normalized.startswith(ASSERTION_LAYER)
                 ):
                     report.error(
                         "E-FOOTNOTE",
@@ -1542,14 +1572,55 @@ def _resolve_chapter(spec: str, root: Path, docs: dict[str, Doc]) -> Doc | None:
     return None
 
 
+def _chapter_grounded_targets(body: str) -> set[str]:
+    """Assertion targets named by `Grounded in` footnotes of a chapter."""
+    defs: dict[str, str] = {}
+    current: str | None = None
+    fence: str | None = None
+    for line in body.splitlines():
+        next_fence = update_fence(line, fence)
+        if fence is not None or next_fence is not None:
+            fence = next_fence
+            current = None
+            continue
+        if m := FOOTNOTE_DEF.match(line):
+            current = m.group(1)
+            defs[current] = m.group(2)
+        elif current is not None and line.startswith((" ", "\t")):
+            if line.strip():
+                defs[current] = f"{defs[current]} {line.strip()}".strip()
+        elif line.strip():
+            current = None
+    return {
+        target
+        for text in defs.values()
+        if text.startswith("Grounded in")
+        for target, _ in link_targets(text)
+    }
+
+
 def _links_below(doc: Doc) -> set[str]:
-    """The link targets of a document that point into the layer it grounds in."""
-    below = LAYER_BELOW.get(doc.fm.get("type"))
+    """Grounding link targets of a document pointing into the layer directly beneath it."""
+    doctype = doc.fm.get("type")
+    below = LAYER_BELOW.get(doctype)
     if below is None:
         return set()
-    targets = {target for _, target, _ in _frontmatter_links(doc)}
-    targets |= {target for target, _ in link_targets(doc.body)}
-    return {target for target in targets if target.startswith(below)}
+    targets: set[str] = set()
+    if doctype == "chapter":
+        targets |= {t for t, _ in field_links(doc.fm, "assertions")}
+        targets |= _chapter_grounded_targets(doc.body)
+    elif doctype == "assertion":
+        targets |= {t for t, _ in field_links(doc.fm, "grounding")}
+    elif doctype == "distillate":
+        targets |= {t for t, _ in field_links(doc.fm, "representation")}
+        targets |= {
+            t for line, _ in statement_lines(doc.body) for t, _ in block_anchors(line)
+        }
+    return {
+        n
+        for target in targets
+        if (n := _normalized_target(target)) is not None and n.startswith(below)
+    }
 
 
 def _chapter_scope(chapter: Doc, docs: dict[str, Doc]) -> dict[str, Doc]:

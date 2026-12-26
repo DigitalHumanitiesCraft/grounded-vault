@@ -130,7 +130,7 @@ Machine review then runs over every pair of assertion and supporting statement, 
 > one line naming the displacement.
 >
 > STATEMENT: {distillate statement, without its own grounding anchor}
-> ASSERTION: {assertion as one sentence}
+> ASSERTION: {prose of the assertion's Statement section}
 
 ## Write chapters
 

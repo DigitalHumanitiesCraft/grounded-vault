@@ -2,7 +2,7 @@
 title: State
 project:
   name: "Grounded Vault internal method manuscript"
-  repository: "https://github.com/DigitalHumanitiesCraft/grounded-vault"
+  repository: "https://github.com/DigitalHumanitiesCraft/grounded-vault/tree/main/paper"
 method:
   name: Promptotyping
   url: https://dhcraft.org/Promptotyping/
