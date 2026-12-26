@@ -55,19 +55,39 @@ def test_instance_copy_has_no_placeholder(instance, doc):
     )
 
 
-def test_sync_refreshes_a_drifted_copy(tmp_path, monkeypatch):
-    import shutil
-
+def test_sync_refreshes_a_drifted_copy(tmp_path: Path, monkeypatch) -> None:
+    """Self-contained synthetic template so the test passes in instantiated repos too."""
     import sync_instances
 
     root = tmp_path / "repo"
-    shutil.copytree(ROOT / "knowledge", root / "knowledge")
+    (root / "knowledge").mkdir(parents=True)
     instance = root / "inst"
-    shutil.copytree(ROOT / "examples/prov-entity/knowledge", instance / "knowledge")
-    (instance / "knowledge/schema.md").write_text(
-        (instance / "knowledge/schema.md").read_text(encoding="utf-8") + "\ndrift\n",
-        encoding="utf-8",
-    )
+    (instance / "knowledge").mkdir(parents=True)
+
+    for doc in INVARIANT:
+        template = (
+            "---\n"
+            f"title: {doc.title()}\n"
+            "project:\n"
+            '  name: "{{PROJECT_NAME}}"\n'
+            '  repository: "{{REPOSITORY}}"\n'
+            "status: draft\n"
+            'created: "{{DATE}}"\n'
+            'updated: "{{DATE}}"\n'
+            "---\n\n"
+            f"# {doc.title()}\n\nCanonical body of {doc}.\n"
+        )
+        (root / "knowledge" / f"{doc}.md").write_text(template, encoding="utf-8")
+        filled = (
+            template.replace('"{{PROJECT_NAME}}"', '"Example instance"')
+            .replace('"{{REPOSITORY}}"', '"owner/example"')
+            .replace('created: "{{DATE}}"', 'created: "2026-10-03"')
+            .replace('updated: "{{DATE}}"', 'updated: "2026-10-03"')
+        )
+        if doc == "schema":
+            filled += "\ndrift\n"
+        (instance / "knowledge" / f"{doc}.md").write_text(filled, encoding="utf-8")
+
     monkeypatch.setattr(sync_instances, "ROOT", root)
     sync_instances.sync(instance, "2026-10-04")
     for doc in INVARIANT:
@@ -75,4 +95,6 @@ def test_sync_refreshes_a_drifted_copy(tmp_path, monkeypatch):
         copy_fm, copy_body = _parts(instance / "knowledge" / f"{doc}.md")
         assert copy_body == root_body
         assert copy_fm["updated"] == "2026-10-04"
-        assert copy_fm["project"]["name"] == "PROV-DM entity worked example"
+        assert copy_fm["created"] == "2026-10-03"
+        assert copy_fm["project"]["name"] == "Example instance"
+        assert copy_fm["project"]["repository"] == "owner/example"

@@ -47,6 +47,7 @@ import argparse
 import hashlib
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -204,14 +205,16 @@ REPRESENTATION_FIELDS = {
 WIKILINK = re.compile(r"\[\[([^\]#|]+?)(?:#\^([A-Za-z0-9-]+))?(?:\|([^\]]*))?\]\]")
 H1 = re.compile(r"^#\s+(.*)$", re.MULTILINE)
 BLOCK_ID = re.compile(r"\^([A-Za-z0-9-]+)\s*$")
-FOOTNOTE_DEF = re.compile(r"^\[\^([A-Za-z0-9]+)\]:\s*(.*)$")
-FOOTNOTE_REF = re.compile(r"\[\^([A-Za-z0-9]+)\]")
+FOOTNOTE_DEF = re.compile(r"^\[\^([A-Za-z0-9_-]+)\]:\s*(.*)$")
+FOOTNOTE_REF = re.compile(r"\[\^([A-Za-z0-9_-]+)\]")
 COMPUTATION = re.compile(r"computation:\s*`([^`]+)`\s*(?:→|->)\s*`([^`]+)`")
 # The quotation block of a publication statement, joined over its lines: the
 # verbatim text in quotation marks, then the identifier with its locator.
 QUOTATION = re.compile(r'^["“].+["”]\s*\(.+\)$', re.DOTALL)
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_PARTIAL_DATE = re.compile(r"^\d{4}(?:-(?:0[1-9]|1[0-2]))?$")
+FENCE = re.compile(r"^(`{3,}|~{3,})")
 # The H2 heading, stripped and lowercased, of the section a distillate's
 # statements live in.
 CORE_STATEMENTS = "## core statements"
@@ -557,6 +560,13 @@ def _check_frontmatter(doc: Doc, report: Report) -> None:
                 doc.rel,
                 f"topic map of topic {doc.fm['topic']!r} must be named {expected}.md",
             )
+    for key in ("created", "updated"):
+        if key in doc.fm and iso_date(doc.fm[key]) is None:
+            report.error(
+                "E-FRONTMATTER",
+                doc.rel,
+                f"{key} records no ISO date: {doc.fm[key]!r}",
+            )
     _check_link_fields(doc, report)
 
 
@@ -568,6 +578,26 @@ def _check_representation_fields(doc: Doc, source_type: object, report: Report) 
         )
     if "metadata" in doc.fm and not isinstance(doc.fm["metadata"], dict):
         report.error("E-FRONTMATTER", doc.rel, "metadata must be a mapping")
+    elif isinstance(doc.fm.get("metadata"), dict):
+        metadata = doc.fm["metadata"]
+        source_date = metadata.get("date")
+        if (
+            source_date is not None
+            and source_date != ""
+            and not _iso_partial_date(source_date)
+        ):
+            report.error(
+                "E-FRONTMATTER",
+                doc.rel,
+                f"metadata.date records no ISO 8601 date: {source_date!r}",
+            )
+        accessed = metadata.get("accessed")
+        if accessed is not None and accessed != "" and iso_date(accessed) is None:
+            report.error(
+                "E-FRONTMATTER",
+                doc.rel,
+                f"metadata.accessed records no ISO date: {accessed!r}",
+            )
     if source_type == "publication":
         report.error(
             "E-FRONTMATTER",
@@ -643,6 +673,35 @@ def iso_date(value: object) -> date | None:
         return None
 
 
+def _iso_partial_date(value: object) -> bool:
+    """An ISO 8601 source date at year, month or day precision."""
+    if iso_date(value) is not None:
+        return True
+    return (
+        isinstance(value, (str, int))
+        and not isinstance(value, bool)
+        and bool(ISO_PARTIAL_DATE.match(str(value).strip()))
+    )
+
+
+def update_fence(line: str, fence: str | None) -> str | None:
+    """Track fenced code blocks so lines inside them are not read as headings or footnotes."""
+    stripped = line.lstrip()
+    m = FENCE.match(stripped)
+    if m is None:
+        return fence
+    marker = m.group(1)
+    if fence is None:
+        return marker
+    if (
+        marker[0] == fence[0]
+        and len(marker) >= len(fence)
+        and not stripped[len(marker) :].strip()
+    ):
+        return None
+    return fence
+
+
 def _check_staleness(doc: Doc, report: Report) -> None:
     """Checks older than the content they judge no longer cover the document.
 
@@ -699,6 +758,17 @@ def _check_ladder(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
             )
 
 
+def _normalized_target(target: str) -> str | None:
+    """Vault-relative POSIX path for a link target, or None if it escapes the vault."""
+    raw = target.replace("\\", "/").strip()
+    if not raw or Path(raw).is_absolute() or raw.startswith("/"):
+        return None
+    normalized = posixpath.normpath(raw)
+    if normalized == ".." or normalized.startswith("../"):
+        return None
+    return normalized
+
+
 def _resolve_anchor(
     target: str,
     block: str | None,
@@ -710,10 +780,18 @@ def _resolve_anchor(
     # Originals are local only and absent on a clone, so resolving them would make
     # the verdict depend on the machine. Where a layer rule applies, E-LAYER
     # rejects such a link instead, which is decidable everywhere.
-    if target.startswith(SOURCE_LAYER):
+    normalized = _normalized_target(target)
+    if normalized is None:
+        report.error("E-ANCHOR", doc.rel, f"link target does not exist: {target}")
+        return
+    if normalized.startswith(SOURCE_LAYER):
         return
     if target not in docs:
-        if not (root / f"{target}.md").exists() and not (root / target).exists():
+        md_path = (root / f"{normalized}.md").resolve()
+        raw_path = (root / normalized).resolve()
+        md_exists = md_path.is_relative_to(root) and md_path.exists()
+        raw_exists = raw_path.is_relative_to(root) and raw_path.exists()
+        if not md_exists and not raw_exists:
             report.error("E-ANCHOR", doc.rel, f"link target does not exist: {target}")
         return
     if block is not None and block not in docs[target].blocks:
@@ -728,7 +806,8 @@ def _check_layer(
     An original in 00_sources/ is no exception. Only the `source` field of a
     Markdown representation names one, and that field is never layer-checked.
     """
-    if not target.startswith(expected):
+    normalized = _normalized_target(target)
+    if normalized is None or not normalized.startswith(expected):
         report.error(
             "E-LAYER",
             doc.rel,
@@ -785,7 +864,7 @@ def _check_placeholders(
         if not path.is_file():
             continue
         seen: set[str] = set()
-        for m in PLACEHOLDER.finditer(path.read_text(encoding="utf-8")):
+        for m in PLACEHOLDER.finditer(path.read_text(encoding="utf-8-sig")):
             name = m.group(1)
             if name in seen:
                 continue
@@ -1097,14 +1176,27 @@ def _check_chapter(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
     defs: dict[str, str] = {}
     body_lines = []
     current: str | None = None  # the footnote an indented line continues
+    fence: str | None = None
     for line in doc.body.splitlines():
+        next_fence = update_fence(line, fence)
+        if fence is not None or next_fence is not None:
+            fence = next_fence
+            current = None
+            body_lines.append(line)
+            continue
         if m := FOOTNOTE_DEF.match(line):
             current = m.group(1)
+            if current in defs:
+                report.error(
+                    "E-FOOTNOTE",
+                    doc.rel,
+                    f"duplicate footnote definition [^{current}]",
+                )
             defs[current] = m.group(2)
-        elif line.startswith((" ", "\t")) and defs:
+        elif current is not None and line.startswith((" ", "\t")):
             # A definition may wrap, and its wikilink with it, so the keyword
             # and the target are judged on the joined text.
-            if current is not None and line.strip():
+            if line.strip():
                 defs[current] = f"{defs[current]} {line.strip()}".strip()
         else:
             if line.strip():
@@ -1169,10 +1261,16 @@ def _check_chapter(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
 
     # A heading line closes the paragraph before it and is no prose itself, so
     # prose that follows a heading without a blank line is still judged.
+    # Lines inside fenced code blocks never act as headings.
     paragraph = []
+    fence = None
     for line in [*body_lines, ""]:
-        if line.strip() and not line.startswith("#"):
-            paragraph.append(line)
+        next_fence = update_fence(line, fence)
+        inside_fence = fence is not None or next_fence is not None
+        fence = next_fence
+        if inside_fence or (line.strip() and not line.startswith("#")):
+            if line.strip() or inside_fence:
+                paragraph.append(line)
             continue
         text = " ".join(paragraph)
         if paragraph and not FOOTNOTE_REF.search(text):

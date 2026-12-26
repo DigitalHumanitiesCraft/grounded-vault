@@ -615,3 +615,102 @@ def test_grounding_without_a_pair_names_what_happened(tmp_path) -> None:
         p.startswith(f"{ASSERTION}: grounding {DOC_DISTILLATE}#^s2 yielded no")
         for p in problems
     ), problems
+
+
+def test_run_claude_isolates_cwd_in_an_empty_temp_directory(monkeypatch, pairs) -> None:
+    """Anti-anchoring requires that claude -p cannot read the vault's CLAUDE.md or files."""
+    seen: list[tuple[Path, list[Path]]] = []
+
+    def fake_run(command, **kwargs):
+        cwd = Path(kwargs["cwd"])
+        seen.append((cwd, list(cwd.iterdir())))
+        return _Result()
+
+    monkeypatch.setattr("review.shutil.which", lambda name: "claude")
+    monkeypatch.setattr("review.subprocess.run", fake_run)
+    problems: list[str] = []
+    run_claude([pairs[0]], None, problems)
+    assert problems == []
+    assert len(seen) == 1
+    cwd, entries = seen[0]
+    assert cwd != REPO
+    assert entries == []
+
+
+def test_read_verdicts_accepts_utf8_bom(tmp_path: Path, pairs) -> None:
+    pair = pairs[0]
+    path = tmp_path / "verdicts.jsonl"
+    path.write_text(
+        json.dumps(
+            {
+                "id": pair.id,
+                "prompt_hash": pair.prompt_hash,
+                "verdict": "fully supports",
+            }
+        )
+        + "\n",
+        encoding="utf-8-sig",
+    )
+    problems: list[str] = []
+    verdicts = read_verdicts(path, problems)
+    assert problems == []
+    assert pair.id in verdicts
+
+
+def test_set_checked_date_handles_inline_map_and_comment() -> None:
+    inline = "---\ntype: assertion\nchecked: {validation: 2026-07-11} # inline\nupdated: 2026-07-11\n---\n"
+    out = set_checked_date(inline, "machine-review", "2026-08-09")
+    assert "  validation: 2026-07-11\n" in out
+    assert "  machine-review: 2026-08-09\n" in out
+    commented = (
+        "---\ntype: assertion\nchecked: # checks\n  validation: 2026-07-11\n---\n"
+    )
+    out2 = set_checked_date(commented, "machine-review", "2026-08-09")
+    assert "  machine-review: 2026-08-09\n" in out2
+
+
+def test_run_reports_deviations_even_when_another_pair_errors(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    from review import main
+
+    vault = tmp_path / "vault"
+    shutil.copytree(MINIMAL, vault)
+    before = (vault / f"{ASSERTION}.md").read_bytes()
+
+    def fake_run_claude(selected, model, problems, timeout=300):
+        problems.append(f"{selected[0].id}: judging timed out after 300s")
+        return [
+            {
+                "id": selected[1].id,
+                "prompt_hash": selected[1].prompt_hash,
+                "verdict": "overreaches",
+                "response": "overreaches\nExceeds passage.",
+            }
+        ]
+
+    monkeypatch.setattr("review.run_claude", fake_run_claude)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["review.py", "run", str(vault), "--apply", "--date", "2026-10-03"],
+    )
+    assert main() == 1
+    err = capsys.readouterr().err
+    assert "timed out" in err
+    assert "FINDING overreaches:" in err
+    assert (vault / f"{ASSERTION}.md").read_bytes() == before
+
+
+def test_block_locations_ignore_hash_lines_inside_fenced_code(tmp_path: Path) -> None:
+    vault = tmp_path / "vault"
+    shutil.copytree(MINIMAL, vault)
+    rep = vault / "10_markdown" / "documents" / "report-garden-water-2026.md"
+    rep.write_text(
+        rep.read_text(encoding="utf-8").replace(
+            "Water meters were installed",
+            "```sh\n# not a heading\n```\n\nWater meters were installed",
+        ),
+        encoding="utf-8",
+    )
+    pair = _by_id(cut_pairs(vault), f"{DOC_DISTILLATE}#^s1")
+    assert "not a heading" not in pair.location

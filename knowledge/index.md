@@ -138,6 +138,8 @@ The unbroken anchor path from an output sentence through assertions and distilla
 
 ### Checking
 
+The Promptotyping manuscript divides checking into the same three positions under other names. What this repository calls validation, the check by a script, the manuscript calls verification, and the judgement of a person, here verification, is its scholarly validation. Machine review stands in the place of its agentic review, in a narrower form, because the reviewing LLM judges only the pair it is given. This template keeps its own names throughout the rule documents so prose and YAML keys (`checked.validation`, `checked.machine-review`, `checked.verification`, `status: verified`) never invert each other.
+
 #### Acquisition channel
 
 The way a source entered the vault, one of `handover`, `collection`, `import` and `deep-research`. It changes nothing about how the source is checked.

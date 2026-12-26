@@ -222,3 +222,16 @@ def test_coverage_counts_the_blocks_the_distillates_anchor(tmp_path: Path) -> No
         encoding="utf-8",
     )
     assert _row(root, "Annual Water Report").coverage == "3/4"
+
+
+NESTED_INSTANCES = tuple(
+    REPO / p for p in ("examples/prov-entity", "paper") if (REPO / p).is_dir()
+)
+
+
+@pytest.mark.parametrize("instance", NESTED_INSTANCES, ids=lambda p: p.name)
+def test_nested_instance_inventory_matches_generator(instance: Path) -> None:
+    text = (instance / "knowledge" / "state.md").read_bytes().decode("utf-8")
+    text = text.replace("\r\n", "\n")
+    block = text[text.index(BEGIN) + len(BEGIN) : text.index(END)].strip("\n")
+    assert block == render(rows(instance))

@@ -65,12 +65,15 @@ Every Markdown representation carries a compact, Dublin-Core-compatible metadata
 metadata:
   title: ""            # dc:title
   creator: ""          # dc:creator; role and institution, no third-party personal names
-  date: ""             # dc:date of the source, ISO 8601
+  date: ""             # dc:date of the source, ISO 8601 (YYYY, YYYY-MM or YYYY-MM-DD); empty when undated
+  accessed: ""         # optional; ISO 8601 date (YYYY-MM-DD) the source was accessed or received
   format: ""           # dc:format of the original (pdf, pptx, csv, …)
   identifier: ""       # dc:identifier (DOI, URL, archival signature) where one exists
   license: ""          # dc:rights; SPDX identifier or short clause
   confidential: false  # true keeps original and full text local
 ```
+
+When a source carries no date of its own, `date` stays empty and `accessed` records the calendar date (`YYYY-MM-DD`) on which the source was accessed or received, keeping source dating and provenance dating separate. Validation checks `created`, `updated` and any filled `metadata.accessed` against strict ISO dates (`YYYY-MM-DD`) and any filled `metadata.date` against ISO 8601 precision (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`).
 
 ## Source types
 

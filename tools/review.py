@@ -46,8 +46,11 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+
+import yaml
 
 from validate import (
     ASSERTION_LAYER,
@@ -67,6 +70,7 @@ from validate import (
     quotation_text,
     statement_id,
     statement_lines,
+    update_fence,
     utf8_console,
     validate,
     write_text_atomic,
@@ -112,8 +116,10 @@ VERDICT_LINE = re.compile(
     rf"^(?:verdict\s*:\s*)?({'|'.join(map(re.escape, VERDICTS))})[.!]?$",
     re.IGNORECASE,
 )
-CHECKED_EMPTY = re.compile(r"^checked:[ \t]*\{\s*\}[ \t]*$", re.MULTILINE)
-CHECKED_BLOCK = re.compile(r"^checked:[ \t]*$", re.MULTILINE)
+CHECKED_INLINE = re.compile(
+    r"^checked:[ \t]*(\{[^}\n]*\})[ \t]*(?:#.*)?$", re.MULTILINE
+)
+CHECKED_BLOCK = re.compile(r"^checked:[ \t]*(?:#.*)?$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -240,9 +246,13 @@ def _block_locations(doc: Doc) -> dict[str, str]:
     stack: list[tuple[int, str]] = []
     paragraph: list[str] = []
     locations: dict[str, str] = {}
+    fence: str | None = None
     for raw in doc.body.splitlines():
+        next_fence = update_fence(raw, fence)
+        inside_fence = fence is not None or next_fence is not None
+        fence = next_fence
         line = raw.strip()
-        if line.startswith("#"):
+        if not inside_fence and line.startswith("#"):
             level = len(line) - len(line.lstrip("#"))
             while stack and stack[-1][0] >= level:
                 stack.pop()
@@ -397,8 +407,18 @@ def set_checked_date(text: str, check: str, date: str) -> str:
     entry = re.compile(rf"^([ \t]+){re.escape(check)}:[ \t]*\S.*$", re.MULTILINE)
     if m := entry.search(head):
         return f"{head[: m.start()]}{m.group(1)}{check}: {date}{head[m.end() :]}{tail}"
-    if m := CHECKED_EMPTY.search(head):
-        return f"{head[: m.start()]}checked:\n  {check}: {date}{head[m.end() :]}{tail}"
+    if m := CHECKED_INLINE.search(head):
+        try:
+            loaded = yaml.safe_load(m.group(1))
+        except yaml.YAMLError as exc:
+            raise ValueError(f"cannot parse inline checked map: {exc}") from None
+        if not isinstance(loaded, dict):
+            raise ValueError("checked field is not a mapping")
+        loaded[check] = date
+        block = "checked:\n" + "\n".join(
+            f"  {key}: {value}" for key, value in loaded.items()
+        )
+        return f"{head[: m.start()]}{block}{head[m.end() :]}{tail}"
     if m := CHECKED_BLOCK.search(head):
         return f"{head[: m.end()]}\n  {check}: {date}{head[m.end() :]}{tail}"
     raise ValueError(f"no checked field to write {check} into")
@@ -504,7 +524,7 @@ def read_verdicts(path: Path, problems: list[str]) -> dict[str, Judgement]:
     """Read judgements bound to the exact emitted prompt by `prompt_hash`."""
     verdicts: dict[str, Judgement] = {}
     seen: set[str] = set()
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -548,46 +568,52 @@ def run_claude(
     """Judge each pair with `claude -p` as a subprocess, one call per pair.
 
     The prompt goes in on stdin; a command line caps out around 32k characters on
-    Windows, and a quotation with its heading path can pass that.
+    Windows, and a quotation with its heading path can pass that. Each call runs
+    inside an empty temporary directory so the reviewer does not load the vault's
+    CLAUDE.md or read repository files, preserving anti-anchoring.
     """
     executable = shutil.which("claude")
     if not executable:
         raise RuntimeError("claude executable not found on PATH")
     records: list[dict[str, str]] = []
-    for pair in pairs:
-        command = [executable, "-p"]
-        if model:
-            command += ["--model", model]
-        try:
-            result = subprocess.run(
-                command,
-                input=pair.prompt,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            problems.append(f"{pair.id}: judging timed out after {timeout}s")
-            continue
-        if result.returncode != 0:
-            problems.append(f"{pair.id}: claude failed: {result.stderr.strip()[:120]}")
-            continue
-        record = {
-            "id": pair.id,
-            "prompt_hash": pair.prompt_hash,
-            "response": result.stdout.strip(),
-        }
-        if model:
-            record["model"] = model
-        try:
-            record["verdict"] = parse_verdict(result.stdout)
-        except ValueError as exc:
-            problems.append(f"{pair.id}: {exc}")
-        records.append(record)
-        print(f"OK {pair.id}: {record.get('verdict', 'unparsed')}")
+    with tempfile.TemporaryDirectory(prefix="grounded-vault-review-") as empty_dir:
+        for pair in pairs:
+            command = [executable, "-p"]
+            if model:
+                command += ["--model", model]
+            try:
+                result = subprocess.run(
+                    command,
+                    cwd=empty_dir,
+                    input=pair.prompt,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                problems.append(f"{pair.id}: judging timed out after {timeout}s")
+                continue
+            if result.returncode != 0:
+                problems.append(
+                    f"{pair.id}: claude failed: {result.stderr.strip()[:120]}"
+                )
+                continue
+            record = {
+                "id": pair.id,
+                "prompt_hash": pair.prompt_hash,
+                "response": result.stdout.strip(),
+            }
+            if model:
+                record["model"] = model
+            try:
+                record["verdict"] = parse_verdict(result.stdout)
+            except ValueError as exc:
+                problems.append(f"{pair.id}: {exc}")
+            records.append(record)
+            print(f"OK {pair.id}: {record.get('verdict', 'unparsed')}")
     return records
 
 
@@ -601,7 +627,7 @@ def _write_jsonl(path: Path | None, records: list[dict[str, str]]) -> None:
     if path is None:
         print("\n".join(lines))
         return
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    write_text_atomic(path, "\n".join(lines) + "\n")
     print(f"OK {len(records)} record(s) written to {path}")
 
 
@@ -708,9 +734,12 @@ def main() -> int:
             for r in records
             if "verdict" in r
         }
-        if problems:
-            return _report(Outcome(problems=problems), pairs)
-        outcome = book_results(root, pairs, verdicts, args.date, apply=args.apply)
+        # Never book when pair cutting or judging reported problems, but still
+        # report any deviating verdicts already received from the judged pairs.
+        outcome = book_results(
+            root, pairs, verdicts, args.date, apply=args.apply and not problems
+        )
+        outcome.problems = [*problems, *outcome.problems]
         return _report(outcome, pairs)
 
     for problem in problems:

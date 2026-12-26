@@ -1416,3 +1416,132 @@ def test_the_manifest_stays_out_of_the_chapter_mode(tmp_path: Path) -> None:
     (root / "manifest.json").write_text("{not json", encoding="utf-8")
     report = validate(root, run_computations=False, chapter=CHAPTER)
     assert report.errors == []
+
+
+@pytest.mark.parametrize("field", ["created", "updated"])
+def test_invalid_created_or_updated_date_is_a_frontmatter_error(
+    tmp_path: Path, field: str
+) -> None:
+    """An unvalidated updated date used to silently disable W-STALE."""
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    rel = "20_distillates/documents/report-garden-water-2026"
+    path = root / f"{rel}.md"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            f"{field}: 2026-07-11", f"{field}: soon"
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-FRONTMATTER" and r == rel and f"{field} records no ISO date" in m
+        for c, r, m in report.errors
+    )
+
+
+def test_metadata_accessed_supports_undated_sources_and_rejects_bad_dates(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    (root / "manifest.json").unlink()
+    rel = "10_markdown/documents/report-garden-water-2026"
+    path = root / f"{rel}.md"
+    text = path.read_text(encoding="utf-8")
+    assert 'date: "2026-03-15"' in text
+    path.write_text(
+        text.replace('date: "2026-03-15"', 'date: ""\n  accessed: "2026-07-11"'),
+        encoding="utf-8",
+    )
+    assert validate(root, run_computations=False).errors == []
+
+    path.write_text(
+        text.replace('date: "2026-03-15"', 'date: "last week"\n  accessed: "2026-07"'),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    messages = [m for c, r, m in report.errors if c == "E-FRONTMATTER" and r == rel]
+    assert any("metadata.date" in m for m in messages)
+    assert any("metadata.accessed" in m for m in messages)
+
+
+def test_duplicate_footnote_definition_is_an_error(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    path = root / "40_output" / "01-findings.md"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + "\n[^1]: Grounded in [[30_assertions/metering-reduces-water-use]].\n",
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-FOOTNOTE" and "duplicate footnote definition [^1]" in m
+        for c, _, m in report.errors
+    )
+
+
+def test_indented_body_lines_after_a_footnote_definition_are_still_checked(
+    tmp_path: Path,
+) -> None:
+    """An indented line after a footnote block is body prose once a blank/body line closed it."""
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    path = root / "40_output" / "01-findings.md"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + "\n## Follow-up\n\n  An indented follow-up without any footnote.\n",
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert "40_output/01-findings" in _rels(report.warnings, "W-UNANCHORED")
+
+
+def test_hyphenated_and_underscored_footnote_labels_are_supported(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    path = root / "40_output" / "01-findings.md"
+    text = (
+        path.read_text(encoding="utf-8")
+        .replace("[^1]", "[^water-1]")
+        .replace("[^2]", "[^posit_1]")
+    )
+    path.write_text(text, encoding="utf-8")
+    report = validate(root, run_computations=False)
+    assert report.errors == []
+    assert report.warnings == []
+
+
+def test_fenced_code_hash_lines_do_not_split_chapter_paragraphs(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    path = root / "40_output" / "01-findings.md"
+    text = path.read_text(encoding="utf-8")
+    snippet = "A cited example follows.[^1]\n```sh\n# shell comment\necho ok\n```\n"
+    path.write_text(
+        text.replace("## Findings\n", f"## Findings\n\n{snippet}\n"), encoding="utf-8"
+    )
+    report = validate(root, run_computations=False)
+    assert "40_output/01-findings" not in _rels(report.warnings, "W-UNANCHORED")
+
+
+def test_dotdot_link_cannot_escape_its_layer_or_the_vault(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    (tmp_path / "outside.md").write_text("# Outside\n", encoding="utf-8")
+    path = root / "30_assertions" / "metering-reduces-water-use.md"
+    text = path.read_text(encoding="utf-8")
+    old = "20_distillates/documents/report-garden-water-2026#^s2"
+    assert old in text
+    path.write_text(
+        text.replace(old, "20_distillates/../../outside#^s2"),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert "30_assertions/metering-reduces-water-use" in _rels(report.errors, "E-LAYER")
+    assert "30_assertions/metering-reduces-water-use" in _rels(
+        report.errors, "E-ANCHOR"
+    )

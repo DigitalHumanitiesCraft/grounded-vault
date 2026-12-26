@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-08-21"
-updated: "2026-12-09"
+updated: "2026-12-26"
 related: [specification, schema, operations, state, journal]
 ---
 
@@ -137,6 +137,8 @@ The case in which a passage supports a statement while its subject is not the ma
 The unbroken anchor path from an output sentence through assertions and distillates to source locations. A break anywhere is a defect. Validation detects an anchor that does not resolve, and the quotation check at intake detects a quotation that deviates from a source the vault does not hold.
 
 ### Checking
+
+The Promptotyping manuscript divides checking into the same three positions under other names. What this repository calls validation, the check by a script, the manuscript calls verification, and the judgement of a person, here verification, is its scholarly validation. Machine review stands in the place of its agentic review, in a narrower form, because the reviewing LLM judges only the pair it is given. This template keeps its own names throughout the rule documents so prose and YAML keys (`checked.validation`, `checked.machine-review`, `checked.verification`, `status: verified`) never invert each other.
 
 #### Acquisition channel
 

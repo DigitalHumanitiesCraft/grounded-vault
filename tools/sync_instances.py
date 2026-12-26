@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-from validate import iso_date, split_frontmatter
+from validate import iso_date, split_frontmatter, utf8_console, write_text_atomic
 
 ROOT = Path(__file__).resolve().parents[1]
 INVARIANT = ("index", "schema", "operations")
@@ -32,12 +32,15 @@ def sync(instance: Path, date: str) -> list[str]:
     written = []
     for doc in INVARIANT:
         copy = instance / "knowledge" / f"{doc}.md"
-        current = yaml.safe_load(
-            split_frontmatter(copy.read_text(encoding="utf-8").replace("\r\n", "\n"))[0]
+        split = split_frontmatter(
+            copy.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
         )
+        if split is None:
+            raise SystemExit(f"{copy}: missing or unterminated frontmatter")
+        current = yaml.safe_load(split[0])
         text = (
             (ROOT / "knowledge" / f"{doc}.md")
-            .read_text(encoding="utf-8")
+            .read_text(encoding="utf-8-sig")
             .replace("\r\n", "\n")
         )
         text = text.replace('"{{PROJECT_NAME}}"', f'"{current["project"]["name"]}"')
@@ -48,12 +51,13 @@ def sync(instance: Path, date: str) -> list[str]:
             raise SystemExit(
                 f"{copy}: a placeholder of the root document has no value in the copy"
             )
-        copy.write_text(text, encoding="utf-8", newline="")
+        write_text_atomic(copy, text)
         written.append(str(copy.relative_to(ROOT)))
     return written
 
 
 def main(argv: list[str] | None = None) -> int:
+    utf8_console()
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument(
         "--date", required=True, help="the updated date to record, ISO 8601"

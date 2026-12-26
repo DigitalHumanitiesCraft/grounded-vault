@@ -4,6 +4,12 @@ What changed in the template, for anyone running an instance built from it.
 
 An entry is written when a change makes an existing instance do something or lets it do something new. Everything else stays in the git history, which is the complete record. Each entry names the date, what changed, and whether a running instance has to act. Versions are dates, because instances follow the template by commit rather than by release. The reasons behind template decisions are in [docs/decisions.md](docs/decisions.md).
 
+## 2026-12-26
+
+### Strict date checks, optional `metadata.accessed`, footnote and anti-anchoring fixes (act if dates are non-ISO)
+
+`knowledge/schema.md` adds the optional field `metadata.accessed` (`YYYY-MM-DD`) for sources whose date comes only from provenance or access, leaving `metadata.date` for the source's own ISO 8601 date (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`). `tools/validate.py` now checks `created`, `updated` and filled `metadata.date` / `metadata.accessed` fields as `E-FRONTMATTER`, rejects duplicate footnote definitions as `E-FOOTNOTE`, accepts hyphens and underscores in footnote labels, stops dropping indented body lines after a footnote definition, ignores `#` lines inside fenced code blocks, and normalizes link targets so `..` segments cannot escape a layer or the vault root. `tools/review.py run` now executes `claude -p` in an empty temporary directory to preserve anti-anchoring, keeps reporting deviations from judged pairs when another pair errors, reads UTF-8 BOM verdict files and handles inline `checked` maps. `tests/test_instances.py` no longer depends on template placeholders or `examples/prov-entity/`, so instantiated vaults pass the suite without editing that test. `knowledge/index.md` and `docs/concept.md` now carry the explicit mapping to the Promptotyping check terms while keeping the template's own terms aligned with its YAML keys.
+
 ## 2026-12-09
 
 ### Extraction keeps speaker, date, counted set and the subject's name
