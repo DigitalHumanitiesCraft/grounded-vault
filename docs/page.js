@@ -18,6 +18,7 @@ const SWITCH = {
 // German text by the data-t key of its element. Elements marked data-t-html receive inline
 // markup (code, links) from this file only, never from data or the URL.
 const PAGE_DE = {
+  "meta.description": "Eine Repository-Architektur für Wissensbasen, in der jede inhaltliche Aussage einen maschinell auflösbaren Anker zu ihrer Quelle trägt, geprüft durch Validierung, Maschinenprüfung und menschliche Verifikation.",
   "skip": "Zum Inhalt",
   "nav.label": "Abschnitte",
   "nav.origin": "Herkunft",
@@ -83,11 +84,11 @@ const PAGE_DE = {
   "ex.s9": "Den Status eintragen",
   "ex.r9": "Destillat und Assertion auf <code>validated</code> mit beiden Daten, das Kapitel auf <code>validated</code> mit seinem Validierungsdatum und die Urteile unter <code>checks/</code>, wie im Beispiel <code>checks/review-2026-10-03.jsonl</code>.",
   "ex.s10": "Verifikation",
-  "ex.s10.text": "Die Verifikationsrolle liest die Assertion neben ihrer Passage und setzt, wo sie trägt, <code>status: verified</code> mit <code>checked.verification</code>. Im eingecheckten Beispiel ist dieser Schritt nicht erfolgt.",
+  "ex.s10.text": "Die Verifikationsrolle liest die Assertion neben ihrer Passage und setzt, wo die Begründung stimmt, <code>status: verified</code> mit <code>checked.verification</code>. Im eingecheckten Beispiel ist dieser Schritt nicht erfolgt.",
   "ex.check": "Das eingecheckte Beispiel prüfen, in der Wurzel dieses Repositorys",
 
   "limits.title": "Grenzen, Lizenz und Zitation",
-  "limits.check": "Die Architektur macht jede Aussage prüfbar und hält fest, wie weit sie geprüft ist. Ob eine Grounding-Relation als Beleg trägt, entscheidet allein die Verifikation.",
+  "limits.check": "Die Architektur macht jede Aussage prüfbar und hält fest, wie weit sie geprüft ist. Ob eine Grounding-Relation als Beleg gilt, entscheidet allein die Verifikation.",
   "limits.grounding": "Ein frisch gebauter Vault enthält nur Grounding. Wo die Verifikation eine Stichprobe nimmt, sind nur die geprüften Verbindungen Belege.",
   "limits.review": "Die Maschinenprüfung ist probabilistisch und sortiert die Paare für die Verifikation vor. Empfohlen ist ein prüfendes LLM einer anderen Modellfamilie, und die Familie allein begründet noch keine Unabhängigkeit.",
   "limits.sentence": "Die Validierung findet einen Absatz ohne jede Fußnote. Einen ungestützten Satz in einem belegten Absatz findet nur das Lesen.",
@@ -124,6 +125,10 @@ function currentLang() {
 }
 
 function translate() {
+  const description = document.querySelector('meta[name="description"]');
+  if (description && PAGE_DE["meta.description"]) {
+    description.setAttribute("content", PAGE_DE["meta.description"]);
+  }
   for (const node of document.querySelectorAll("[data-t]")) {
     const text = PAGE_DE[node.dataset.t];
     if (text === undefined) continue;
@@ -169,18 +174,29 @@ function initTheme() {
 
 function initNavState() {
   const links = new Map([...document.querySelectorAll(".site-nav a")].map((link) => [link.hash.slice(1), link]));
+  const ids = [...links.keys()];
+  const setActive = (activeId) => {
+    for (const [id, link] of links) {
+      if (id === activeId) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  };
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      for (const [id, link] of links) {
-        if (id === entry.target.id) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }
+      if (entry.isIntersecting) setActive(entry.target.id);
     }
   }, { rootMargin: "-30% 0px -60% 0px" });
-  for (const id of links.keys()) {
+  for (const id of ids) {
     const section = document.getElementById(id);
     if (section) observer.observe(section);
+  }
+  const lastId = ids.at(-1);
+  if (lastId) {
+    window.addEventListener("scroll", () => {
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+        setActive(lastId);
+      }
+    }, { passive: true });
   }
 }
 

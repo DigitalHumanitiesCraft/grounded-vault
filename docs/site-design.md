@@ -8,7 +8,7 @@ The public page `docs/index.html` explains Grounded Vault to readers without pri
 |---|---|---|
 | Title and abstract | What is it and for whom? | Name and three sentences, no button row |
 | Main figure | Which layers, anchors, checks and statuses exist? | `images/grounded-vault-provenance-chain.svg` directly under the abstract, then three paragraphs of prose that define its terms in sentences with links into `knowledge/index.md` |
-| Origin | Where does it come from and what is cited? | One paragraph, Promptotyping profile and lineage after `docs/concept.md` |
+| Origin | Where does it come from and what is cited? | Two paragraphs, Promptotyping profile and lineage after `docs/concept.md`, plus the mapping to the Promptotyping check terms |
 | Reuse | How do I start a vault? | Four numbered steps with commands and prompts, then the download block |
 | Example | How does one source travel through every layer? | Ten numbered steps on the public PROV-DM example, each with its prompt or command and a result line naming the file it yields |
 | Limits, licence and citation | What does it not establish, under which terms, how to cite? | Five list items, one licence paragraph, the citation from `CITATION.cff` |

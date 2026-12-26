@@ -4,7 +4,7 @@ A provenance-complete knowledge base architecture for humans and AI agents. A Pr
 
 The repository is the reference implementation of this concept.
 
-The architecture applied to itself is the method manuscript in [paper/40_output/grounded-vault-method.md](../paper/40_output/grounded-vault-method.md).
+The architecture applied to itself is the method manuscript in [paper/40_output/grounded-vault-method.md](https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/paper/40_output/grounded-vault-method.md).
 
 ## 1. Problem
 
@@ -30,7 +30,7 @@ A source is where information comes from, and nothing about being a source impli
 
 The term assertion comes from historical work practice, where an assertion is the researcher's own source-supported statement, and it connects to the nanopublication community, whose core building block is an assertion together with its provenance. It was preferred over claim, which in the attribution literature names the unit under test without saying whether it rests on anything.
 
-The three checking instances are named validation, machine review and verification. Validation is deterministic checking against formal rules, and verification is human expert judgment. Readers from software engineering should note that this assignment inverts the IEEE convention. The definitions follow the epistemology of the domain, where establishing truth is a human act and establishing formal conformance is a mechanical one.
+The three checking instances are named validation, machine review and verification. Validation is deterministic checking against formal rules, and verification is human expert judgment. Readers from software engineering should note that this assignment inverts the IEEE convention. The definitions follow the epistemology of the domain, where establishing truth is a human act and establishing formal conformance is a mechanical one. In the Promptotyping manuscript the same three positions are named verification (scripted checks), agentic review (LLM review, here narrowed to bare pairs) and scholarly validation (human expert judgment).
 
 ## 4. Layer model
 
@@ -104,7 +104,7 @@ A code or data-analysis output is a named extension, deliberately not elaborated
 
 ## 10. Repository topology
 
-The folder layout of the template is listed in the [README](../README.md#repository-layout). The folder names keep the layer numbering, because it makes the stratification visible in any file listing.
+The folder layout of the template is listed in the [README](https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/README.md#repository-layout). The folder names keep the layer numbering, because it makes the stratification visible in any file listing.
 
 ## 11. Instantiation
 
