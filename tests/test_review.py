@@ -17,6 +17,7 @@ import pytest
 from review import (
     ASSERTION_PROMPT,
     SOURCE_PROMPT,
+    SYNTHESIS_ASSERTION_PROMPT,
     VERDICTS,
     Judgement,
     book_results,
@@ -53,7 +54,9 @@ def test_every_statement_and_every_grounding_becomes_one_pair(pairs) -> None:
     source_pairs = [p for p in pairs if p.kind == "source"]
     assertion_pairs = [p for p in pairs if p.kind == "assertion"]
     assert len(source_pairs) == 5  # 3 document, 1 data, 1 publication statements
-    assert len(assertion_pairs) == 3  # one per grounding anchor of the assertion
+    assert (
+        len(assertion_pairs) == 1
+    )  # one joint synthesis pair for the 3-source assertion
     assert len({p.id for p in pairs}) == len(pairs)
 
 
@@ -88,13 +91,18 @@ def test_publication_pair_is_the_verbatim_quotation(pairs) -> None:
 def test_data_pair_is_the_computation_and_its_result(pairs) -> None:
     pair = _by_id(pairs, f"{DATA_DISTILLATE}#^s1")
     assert "python tools/analysis/reduction.py" in pair.location
+    assert "cubic_metres" in pair.location
+    assert "csv.DictReader" in pair.location
     assert "31.4" in pair.location
     assert pair.statement == "Water use in 2025 was 31.4 percent below 2024."
 
 
 def test_assertion_pair_holds_statement_and_assertion_sentence(pairs) -> None:
-    pair = _by_id(pairs, f"{ASSERTION}<-{DATA_DISTILLATE}#^s1")
-    assert pair.location == "Water use in 2025 was 31.4 percent below 2024."
+    pair = _by_id(pairs, f"{ASSERTION}<-synthesis")
+    assert pair.joint is True
+    assert "[1] " in pair.location
+    assert "[2] Water use in 2025 was 31.4 percent below 2024." in pair.location
+    assert "[3] " in pair.location
     assert pair.statement.startswith("After meters were installed on all plots,")
     assert "wet summer as a co-factor" in pair.statement
     assert pair.document == ASSERTION
@@ -113,14 +121,14 @@ def test_anti_anchoring_keeps_the_producing_reasoning_out(pairs) -> None:
 
 def test_prompts_follow_the_skeletons_of_operations_md(pairs) -> None:
     source = _by_id(pairs, f"{DOC_DISTILLATE}#^s1").prompt
-    assertion = _by_id(pairs, f"{ASSERTION}<-{DATA_DISTILLATE}#^s1").prompt
+    assertion = _by_id(pairs, f"{ASSERTION}<-synthesis").prompt
     for prompt in (source, assertion):
         assert prompt.startswith("You are an adversarial reviewer.")
         for verdict in VERDICTS:
             assert verdict in prompt
     assert "PASSAGE:" in source and "STATEMENT:" in source
     assert "ASSERTION:" not in source
-    assert "STATEMENT:" in assertion and "ASSERTION:" in assertion
+    assert "STATEMENTS:" in assertion and "ASSERTION:" in assertion
     assert "PASSAGE:" not in assertion
 
 
@@ -146,8 +154,9 @@ def _comparable(text: str) -> str:
     [
         (SOURCE_PROMPT, "Reference prompt skeleton:"),
         (ASSERTION_PROMPT, "### Assertion review prompt skeleton"),
+        (SYNTHESIS_ASSERTION_PROMPT, "### Synthesis assertion review prompt skeleton"),
     ],
-    ids=["source", "assertion"],
+    ids=["source", "assertion", "synthesis"],
 )
 def test_prompt_text_is_word_for_word_the_skeleton(template: str, marker: str) -> None:
     filled = template.replace("{vocabulary}", " | ".join(VERDICTS))
@@ -714,3 +723,31 @@ def test_block_locations_ignore_hash_lines_inside_fenced_code(tmp_path: Path) ->
     )
     pair = _by_id(cut_pairs(vault), f"{DOC_DISTILLATE}#^s1")
     assert "not a heading" not in pair.location
+
+
+def test_single_source_assertion_keeps_direct_pair_id_and_prompt(
+    tmp_path: Path,
+) -> None:
+    vault = tmp_path / "vault"
+    shutil.copytree(MINIMAL, vault)
+    path = vault / f"{ASSERTION}.md"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        .replace(f'  - "[[{DOC_DISTILLATE}#^s2]]"\n', "")
+        .replace(f'  - "[[{PUB_DISTILLATE}#^s1]]"\n', ""),
+        encoding="utf-8",
+    )
+    pair = _by_id(cut_pairs(vault), f"{ASSERTION}<-{DATA_DISTILLATE}#^s1")
+    assert pair.joint is False
+    assert "STATEMENT:" in pair.prompt
+    assert "STATEMENTS:" not in pair.prompt
+
+
+def test_data_pair_with_missing_script_is_reported_and_skipped(tmp_path: Path) -> None:
+    vault = tmp_path / "vault"
+    shutil.copytree(MINIMAL, vault)
+    (vault / "tools" / "analysis" / "reduction.py").unlink()
+    problems: list[str] = []
+    cut = cut_pairs(vault, problems)
+    assert not any(p.id == f"{DATA_DISTILLATE}#^s1" for p in cut)
+    assert any("computation script unavailable" in problem for problem in problems)

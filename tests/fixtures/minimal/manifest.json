@@ -1,6 +1,10 @@
 {
   "files": [
     {
+      "path": "10_markdown/data/water-readings-2025.csv",
+      "sha256": "36e7079ed08478524e86bd5e406693874b00157adf390eea6645465d9fa34854"
+    },
+    {
       "path": "10_markdown/data/water-readings-2025.md",
       "sha256": "e476172be60b1fd51e1f3a28a4ab9d814f1e5864655c30540e654f08459165b2"
     },

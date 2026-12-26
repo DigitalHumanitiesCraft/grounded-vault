@@ -69,7 +69,8 @@ def test_example_validates_the_complete_chain_without_warnings() -> None:
     scoped = _run(
         "validate.py", str(EXAMPLE), "--chapter", "40_output/01-entity-definition"
     )
-    assert "CHAPTER READY" in scoped.stdout
+    assert "CHAPTER FORM-CLEAN" in scoped.stdout
+    assert "(status: validated)" in scoped.stdout
 
 
 def test_example_pairs_cover_the_same_narrow_statement_deterministically() -> None:

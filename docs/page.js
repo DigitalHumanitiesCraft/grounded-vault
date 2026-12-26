@@ -72,7 +72,7 @@ const PAGE_DE = {
   "ex.s4": "Die Assertion bilden",
   "ex.r4": "<code>30_assertions/prov-entity-definition.md</code>, gegründet in <code>[[20_distillates/documents/prov-entity#^s1]]</code> und in der Topic Map verzeichnet.",
   "ex.s5": "Das Kapitel schreiben",
-  "ex.r5": "<code>40_output/01-entity-definition.md</code>, ein Satz mit der Fußnote <code>Grounded in [[30_assertions/prov-entity-definition]]</code>, und der Validator meldet <code>CHAPTER READY</code>.",
+  "ex.r5": "<code>40_output/01-entity-definition.md</code>, ein Satz mit der Fußnote <code>Grounded in [[30_assertions/prov-entity-definition]]</code>, und der Validator meldet <code>CHAPTER FORM-CLEAN</code> samt aktuellem Status des Kapitels.",
   "ex.s6": "Die Paare exportieren",
   "ex.r6": "<code>prompts.jsonl</code> mit zwei Paaren, der Passage mit der Kernaussage und der Kernaussage mit der Assertion.",
   "ex.s7": "In einer eigenen Sitzung prüfen",

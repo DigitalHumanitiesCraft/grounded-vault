@@ -85,6 +85,15 @@ TYPE_FOLDER = {
     "chapter": "40_output",
     "glossary": "glossary",
 }
+REPRESENTATION_SUBFOLDER = {
+    "document": DOCUMENTS_FOLDER,
+    "data": DATA_FOLDER,
+}
+DISTILLATE_SUBFOLDER = {
+    "document": "20_distillates/documents/",
+    "publication": "20_distillates/publications/",
+    "data": "20_distillates/data/",
+}
 
 # Frontmatter fields whose values are wikilinks, which the schema requires quoted.
 LINK_FIELDS = (
@@ -233,6 +242,7 @@ class Doc:
 class Report:
     errors: list[tuple[str, str, str]] = field(default_factory=list)
     warnings: list[tuple[str, str, str]] = field(default_factory=list)
+    chapter_status: str | None = None
 
     def error(self, code: str, rel: str, message: str) -> None:
         self.errors.append((code, rel, message))
@@ -533,8 +543,44 @@ def _check_frontmatter(doc: Doc, report: Report) -> None:
     source_type = doc.fm.get("source-type")
     if "source-type" in doc.fm and source_type not in SOURCE_TYPES:
         report.error("E-FRONTMATTER", doc.rel, f"illegal source-type: {source_type!r}")
+    if (
+        doctype == "representation"
+        and source_type in REPRESENTATION_SUBFOLDER
+        and doc.rel.startswith(TYPE_FOLDER[doctype])
+        and not doc.rel.startswith(REPRESENTATION_SUBFOLDER[source_type])
+    ):
+        report.error(
+            "E-FRONTMATTER",
+            doc.rel,
+            f"{source_type} representation must live under {REPRESENTATION_SUBFOLDER[source_type]}",
+        )
+    if (
+        doctype == "distillate"
+        and source_type in DISTILLATE_SUBFOLDER
+        and doc.rel.startswith(TYPE_FOLDER[doctype])
+        and not doc.rel.startswith(DISTILLATE_SUBFOLDER[source_type])
+    ):
+        report.error(
+            "E-FRONTMATTER",
+            doc.rel,
+            f"{source_type} distillate must live under {DISTILLATE_SUBFOLDER[source_type]}",
+        )
     if doctype == "representation":
         _check_representation_fields(doc, source_type, report)
+    if doctype == "distillate" and doc.fm.get("status") == "superseded":
+        successor = first_link(doc.fm, "superseded-by")
+        if not successor:
+            report.error(
+                "E-FRONTMATTER",
+                doc.rel,
+                "superseded distillate needs a superseded-by link",
+            )
+        elif _normalized_target(successor) == doc.rel:
+            report.error(
+                "E-FRONTMATTER",
+                doc.rel,
+                "superseded distillate cannot supersede itself",
+            )
     if doctype == "distillate" and source_type == "publication":
         if "channel" in doc.fm and doc.fm["channel"] not in PUBLICATION_CHANNELS:
             report.error(
@@ -1128,6 +1174,20 @@ def _check_topics(doc: Doc, topic_names: set[str], report: Report) -> None:
 
 
 def _check_assertion(doc: Doc, docs: dict[str, Doc], report: Report) -> None:
+    statement_section = next(
+        (
+            lines
+            for heading, lines in h2_sections(doc.body)
+            if heading == "## statement"
+        ),
+        None,
+    )
+    if statement_section is None or not "\n".join(statement_section).strip():
+        report.error(
+            "E-STATEMENT",
+            doc.rel,
+            "assertion needs a non-empty Statement section",
+        )
     grounding = field_links(doc.fm, "grounding")
     if not grounding:
         report.error(
@@ -1491,12 +1551,13 @@ def _file_digests(path: Path) -> set[str]:
     }
 
 
-def _check_manifest(root: Path, report: Report) -> None:
+def _check_manifest(root: Path, docs: dict[str, Doc], report: Report) -> None:
     """A representation is never edited after ingest, which only a digest can show.
 
     The manifest is optional. Once it exists, every entry must hold, and every
-    Markdown representation must be listed, so that an unlisted file cannot
-    escape the check.
+    Markdown representation as well as every referenced data file under
+    10_markdown/data/ must be listed, so that an unlisted file cannot escape
+    the check.
     """
     path = root / MANIFEST_FILE
     if not path.is_file():
@@ -1543,6 +1604,25 @@ def _check_manifest(root: Path, report: Report) -> None:
                 "W-MANIFEST",
                 rel.removesuffix(".md"),
                 f"Markdown representation not listed in {MANIFEST_FILE}",
+            )
+    data_files: set[str] = set()
+    for doc in docs.values():
+        if (
+            doc.fm.get("type") == "representation"
+            and doc.fm.get("source-type") == "data"
+        ):
+            target_rel = first_link(doc.fm, "data")
+            normalized = _normalized_target(target_rel) if target_rel else None
+            if normalized and normalized.startswith(DATA_FOLDER):
+                target_path = (root / normalized).resolve()
+                if target_path.is_relative_to(root) and target_path.is_file():
+                    data_files.add(normalized)
+    for rel in sorted(data_files):
+        if rel not in listed:
+            report.warn(
+                "W-MANIFEST",
+                rel,
+                f"data file not listed in {MANIFEST_FILE}",
             )
 
 
@@ -1664,6 +1744,7 @@ def validate(
             report.warnings.clear()
             report.error("E-SCOPE", str(chapter), "no chapter document of this name")
             return report
+        report.chapter_status = str(target_doc.fm.get("status") or "unknown")
         scope = _chapter_scope(target_doc, docs)
         # A document that failed to parse is in no scope, so keep the parse
         # findings of those the scope anchors into.
@@ -1701,7 +1782,7 @@ def validate(
         _check_chain_populated(docs, report)
         _check_output_present(docs, report)
         _check_coverage(docs, report, min_coverage)
-        _check_manifest(root, report)
+        _check_manifest(root, docs, report)
     else:
         _check_placeholders(root, report, [doc.path for doc in scope.values()])
     return report
@@ -1754,10 +1835,13 @@ def main() -> int:
     print(f"{len(report.errors)} error(s), {len(report.warnings)} warning(s)")
     if args.chapter:
         print(f"not decidable per chapter, left out: {', '.join(VAULT_WIDE_CHECKS)}")
-        ready = not report.errors and not report.warnings
-        verdict = "READY" if ready else "NOT READY"
-        print(f"CHAPTER {verdict} {args.chapter}")
-        return 0 if ready else 1
+        clean = not report.errors and not report.warnings
+        verdict = "FORM-CLEAN" if clean else "NOT CLEAN"
+        status_note = (
+            f" (status: {report.chapter_status})" if report.chapter_status else ""
+        )
+        print(f"CHAPTER {verdict} {args.chapter}{status_note}")
+        return 0 if clean else 1
     if not report.errors:
         print("OK vault conforms to its schema")
     return 1 if report.errors else 0

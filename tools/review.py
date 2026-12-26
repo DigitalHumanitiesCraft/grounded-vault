@@ -53,6 +53,7 @@ from pathlib import Path
 import yaml
 
 from validate import (
+    ANALYSIS_FOLDER,
     ASSERTION_LAYER,
     BLOCK_ID,
     DISTILLATE_LAYER,
@@ -68,6 +69,7 @@ from validate import (
     iso_date,
     load_docs,
     quotation_text,
+    representation_of,
     statement_id,
     statement_lines,
     update_fence,
@@ -112,6 +114,21 @@ add one line naming the displacement.
 STATEMENT: {statement}
 ASSERTION: {assertion}"""
 
+SYNTHESIS_ASSERTION_PROMPT = """You are an adversarial reviewer. Below are the grounding distillate statements
+and an assertion that claims to be supported by them together. Your task is to
+refute the assertion. Judge only whether these statements together support this
+assertion; whether the assertion is true is out of scope. Answer with exactly
+one verdict: {vocabulary}. Then give one sentence of justification, and where
+the verdict is not *fully supports*, name the part of the assertion that the
+statements do not carry. If any statement reports what its source says about
+itself, or shows its matter in one dated state, the assertion is fully supported
+only if it keeps the speaker or the state with its date, and it overreaches
+otherwise. In either case add one line naming the displacement.
+
+STATEMENTS:
+{statements}
+ASSERTION: {assertion}"""
+
 VERDICT_LINE = re.compile(
     rf"^(?:verdict\s*:\s*)?({'|'.join(map(re.escape, VERDICTS))})[.!]?$",
     re.IGNORECASE,
@@ -138,6 +155,7 @@ class Pair:
     anchor: str  # the anchor that ties statement to location, for the report only
     location: str
     statement: str
+    joint: bool = False
 
     @property
     def prompt(self) -> str:
@@ -190,12 +208,16 @@ class Outcome:
 
 
 def build_prompt(pair: Pair) -> str:
-    # An assertion pair keeps the distillate statement in `location` and the
+    # An assertion pair keeps the distillate statement(s) in `location` and the
     # assertion in `statement`, so its skeleton takes them under those names.
     vocabulary = " | ".join(VERDICTS)
     if pair.kind == "source":
         return SOURCE_PROMPT.format(
             vocabulary=vocabulary, passage=pair.location, statement=pair.statement
+        )
+    if pair.joint:
+        return SYNTHESIS_ASSERTION_PROMPT.format(
+            vocabulary=vocabulary, statements=pair.location, assertion=pair.statement
         )
     return ASSERTION_PROMPT.format(
         vocabulary=vocabulary, statement=pair.location, assertion=pair.statement
@@ -271,9 +293,63 @@ def _block_locations(doc: Doc) -> dict[str, str]:
     return locations
 
 
+def _data_location(
+    doc: Doc,
+    sid: str,
+    docs: dict[str, Doc],
+    root: Path,
+    command: str,
+    result: str,
+    problems: list[str],
+) -> str | None:
+    """Build the review passage for a data statement: schema, script and result."""
+    rep_rel = representation_of(doc)
+    rep = docs.get(rep_rel) if rep_rel else None
+    if rep is None:
+        problems.append(
+            f"{doc.rel}#^{sid}: data representation {rep_rel!r} not found, skipped"
+        )
+        return None
+    parts = command.split()
+    index = next((i for i, part in enumerate(parts) if part.endswith(".py")), None)
+    if index is None or parts[index + 1 :]:
+        problems.append(
+            f"{doc.rel}#^{sid}: computation command invalid ({command}), skipped"
+        )
+        return None
+    named = parts[index].replace("\\", "/")
+    script = (root / named).resolve()
+    if (
+        not script.is_relative_to((root / ANALYSIS_FOLDER).resolve())
+        or not script.is_file()
+    ):
+        problems.append(
+            f"{doc.rel}#^{sid}: computation script unavailable ({named}), skipped"
+        )
+        return None
+    script_source = script.read_text(encoding="utf-8-sig").strip()
+    meta = rep.fm.get("metadata") if isinstance(rep.fm.get("metadata"), dict) else {}
+    header_parts = [
+        f"Title: {meta['title']}" if meta.get("title") else "",
+        f"Date: {meta['date']}" if meta.get("date") else "",
+        f"Accessed: {meta['accessed']}" if meta.get("accessed") else "",
+    ]
+    header = "\n".join(part for part in header_parts if part)
+    schema_body = WIKILINK.sub(_link_text, rep.body).strip()
+    schema_text = f"{header}\n\n{schema_body}".strip() if header else schema_body
+    return (
+        f"Data schema:\n{schema_text}\n\n"
+        f"Computation: `{command}`\n"
+        f"Script ({named}):\n```python\n{script_source}\n```\n"
+        f"Result: `{result}`"
+    )
+
+
 def _source_pairs(
     doc: Doc,
+    docs: dict[str, Doc],
     blocks: dict[str, dict[str, str]],
+    root: Path,
     problems: list[str],
 ) -> list[Pair]:
     source_type = doc.fm.get("source-type")
@@ -309,7 +385,10 @@ def _source_pairs(
                 problems.append(f"{doc.rel}#^{sid}: no computation, skipped")
                 continue
             anchor, result = declared[0]
-            location = f"computation: `{anchor}` → `{result}`"
+            built = _data_location(doc, sid, docs, root, anchor, result, problems)
+            if built is None:
+                continue
+            location = built
         else:
             problems.append(f"{doc.rel}: unknown source-type {source_type!r}, skipped")
             return []
@@ -344,16 +423,24 @@ def _assertion_pairs(
     if not sentence:
         problems.append(f"{doc.rel}: no assertion statement, skipped")
         return []
-    pairs: list[Pair] = []
-    for target, block in field_links(doc.fm, "grounding"):
+    grounding = field_links(doc.fm, "grounding")
+    keys: list[str] = []
+    missing = False
+    for target, block in grounding:
         key = f"{target}#^{block}" if block else target
         if key not in statements:
             problems.append(
                 f"{doc.rel}: grounding {key} yielded no reviewable statement "
                 "(target missing, or its statement was skipped above), skipped"
             )
+            missing = True
             continue
-        pairs.append(
+        keys.append(key)
+    if not keys or missing:
+        return []
+    if len(keys) == 1:
+        key = keys[0]
+        return [
             Pair(
                 id=f"{doc.rel}<-{key}",
                 kind="assertion",
@@ -362,8 +449,23 @@ def _assertion_pairs(
                 location=statements[key],
                 statement=sentence,
             )
+        ]
+    # Multi-source synthesis assertions are judged jointly against all their
+    # grounding statements together, matching citation recall across the set.
+    combined = "\n".join(
+        f"[{index}] {statements[key]}" for index, key in enumerate(keys, 1)
+    )
+    return [
+        Pair(
+            id=f"{doc.rel}<-synthesis",
+            kind="assertion",
+            document=doc.rel,
+            anchor=", ".join(keys),
+            location=combined,
+            statement=sentence,
+            joint=True,
         )
-    return pairs
+    ]
 
 
 def cut_pairs(root: Path, problems: list[str] | None = None) -> list[Pair]:
@@ -372,6 +474,7 @@ def cut_pairs(root: Path, problems: list[str] | None = None) -> list[Pair]:
     A document that fails to parse cannot be cut, so its parse finding goes
     into `problems` instead of vanishing with it.
     """
+    root = Path(root).resolve()
     problems = problems if problems is not None else []
     docs, report = load_docs(
         root, (REPRESENTATION_LAYER, DISTILLATE_LAYER, ASSERTION_LAYER)
@@ -388,7 +491,7 @@ def cut_pairs(root: Path, problems: list[str] | None = None) -> list[Pair]:
         doc = docs[rel]
         if doc.fm.get("type") != "distillate":
             continue
-        for pair in _source_pairs(doc, blocks, problems):
+        for pair in _source_pairs(doc, docs, blocks, root, problems):
             pairs.append(pair)
             statements[pair.id] = pair.statement
     for rel in sorted(docs):

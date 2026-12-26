@@ -162,7 +162,7 @@ Adversarial checking by a language model under anti-anchoring, the condition tha
 
 #### Pair
 
-The unit machine review judges. A source pair is a source location (a block with its heading path, a quotation, or a computation with its result) and the core statement anchored to it. An assertion pair is a distillate statement and the assertion grounded in it, the assertion given as the prose of its Statement section. Nothing else enters a pair.
+The unit machine review judges. A source pair is a source location (a block with its heading path for a document, a verbatim quotation for a publication, or the schema description, analysis script and result for data) and the core statement anchored to it. An assertion pair pairs the assertion, given as the prose of its Statement section, against its grounding distillate statement (for a single-source assertion) or against all its grounding distillate statements together as one synthesis pair (for a multi-source assertion). Nothing else enters a pair.
 
 #### Verification
 

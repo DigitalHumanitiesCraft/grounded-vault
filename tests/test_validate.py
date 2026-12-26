@@ -500,17 +500,19 @@ def test_a_warning_alone_does_not_fail_the_full_run(tmp_path: Path) -> None:
 
 
 def test_a_warning_fails_the_chapter_mode(tmp_path: Path) -> None:
-    """There the run answers whether this chapter may be accepted."""
+    """In chapter mode any finding in scope fails formal conformance."""
     root = _vault_with_a_placeholder(tmp_path)
     result = _run_cli(root, "--no-computations", "--chapter", CHAPTER)
     assert result.returncode == 1, result.stdout
-    assert "CHAPTER NOT READY" in result.stdout
+    assert "CHAPTER NOT CLEAN" in result.stdout
+    assert "(status: grounded)" in result.stdout
 
 
 def test_a_chapter_without_a_finding_is_ready(tmp_path: Path) -> None:
     result = _run_cli(MINIMAL, "--no-computations", "--chapter", CHAPTER)
     assert result.returncode == 0, result.stderr
-    assert "CHAPTER READY" in result.stdout
+    assert "CHAPTER FORM-CLEAN" in result.stdout
+    assert "(status: grounded)" in result.stdout
 
 
 def _vault_with_a_placeholder(tmp_path: Path) -> Path:
@@ -885,6 +887,10 @@ updated: 2026-07-11
 ---
 
 # A side branch assertion
+
+## Statement
+
+A side branch assertion spelled out for chapter scope testing.
 
 ## Support
 
@@ -1599,3 +1605,99 @@ def test_posit_and_related_links_do_not_widen_chapter_scope(tmp_path: Path) -> N
     report = validate(root, run_computations=False, chapter=CHAPTER)
     assert report.errors == []
     assert report.warnings == []
+
+
+def test_representation_and_distillate_must_live_in_their_typed_subfolder(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    (root / "manifest.json").unlink()
+    stray_rep = root / "10_markdown" / "stray-note.md"
+    stray_rep.write_text(
+        (root / "10_markdown" / "documents" / "report-garden-water-2026.md").read_text(
+            encoding="utf-8"
+        ),
+        encoding="utf-8",
+    )
+    stray_dist = root / "20_distillates" / "documents" / "data-in-wrong-folder.md"
+    stray_dist.write_text(
+        (root / "20_distillates" / "data" / "water-readings-2025.md").read_text(
+            encoding="utf-8"
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-FRONTMATTER"
+        and r == "10_markdown/stray-note"
+        and "must live under 10_markdown/documents/" in m
+        for c, r, m in report.errors
+    )
+    assert any(
+        c == "E-FRONTMATTER"
+        and r == "20_distillates/documents/data-in-wrong-folder"
+        and "must live under 20_distillates/data/" in m
+        for c, r, m in report.errors
+    )
+
+
+def test_data_file_missing_from_manifest_triggers_warning(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"] = [
+        entry
+        for entry in manifest["files"]
+        if entry["path"] != "10_markdown/data/water-readings-2025.csv"
+    ]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = validate(root, run_computations=False)
+    assert "10_markdown/data/water-readings-2025.csv" in _rels(
+        report.warnings, "W-MANIFEST"
+    )
+
+
+def test_superseded_distillate_requires_distinct_superseded_by(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    rel = "20_distillates/documents/report-garden-water-2026"
+    path = root / f"{rel}.md"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace("status: grounded", "status: superseded"), encoding="utf-8"
+    )
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-FRONTMATTER" and r == rel and "needs a superseded-by link" in m
+        for c, r, m in report.errors
+    )
+    path.write_text(
+        text.replace(
+            "status: grounded",
+            f'status: superseded\nsuperseded-by: "[[{rel}]]"',
+        ),
+        encoding="utf-8",
+    )
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-FRONTMATTER" and r == rel and "cannot supersede itself" in m
+        for c, r, m in report.errors
+    )
+
+
+def test_assertion_without_statement_section_is_an_error(tmp_path: Path) -> None:
+    root = tmp_path / "vault"
+    shutil.copytree(MINIMAL, root)
+    rel = "30_assertions/metering-reduces-water-use"
+    path = root / f"{rel}.md"
+    text = path.read_text(encoding="utf-8")
+    start = text.index("## Statement\n")
+    end = text.index("## Support\n", start)
+    path.write_text(text[:start] + text[end:], encoding="utf-8")
+    report = validate(root, run_computations=False)
+    assert any(
+        c == "E-STATEMENT" and r == rel and "non-empty Statement section" in m
+        for c, r, m in report.errors
+    )

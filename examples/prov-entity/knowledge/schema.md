@@ -125,7 +125,7 @@ The rule that a Markdown representation is never edited after ingest becomes che
 
 Only `files` carries rules. The keys beside it are optional free metadata about the source and the rights under which the vault holds it, and validation does not interpret them. A `NOTICE` file beside the manifest carries the rights notices that third-party terms require, and validation does not read it at all. The folder `checks/` at the vault root holds the returned machine review batches as JSONL, one file per review run named by its date, as the record the machine review contract in [[knowledge/operations]] lets a batch retain.
 
-A vault without a manifest has no defect. Once a manifest exists, every path it lists must exist and match its digest, and every Markdown representation must be listed. Validation raises `E-MANIFEST` for an entry that fails and `W-MANIFEST` for a representation the manifest leaves out.
+A vault without a manifest has no defect. Once a manifest exists, every path it lists must exist and match its digest, and every Markdown representation as well as every referenced data file under `10_markdown/data/` must be listed. Validation raises `E-MANIFEST` for an entry that fails and `W-MANIFEST` for a representation or data file the manifest leaves out.
 
 ## Document types
 
