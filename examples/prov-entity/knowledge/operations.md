@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-10-03"
-updated: "2026-12-26"
+updated: "2026-12-28"
 related: [schema, state, journal]
 ---
 
@@ -155,6 +155,22 @@ Machine review then runs over every pair of assertion and supporting statement, 
 Write per chapter, in the working language and style sheet set in [[knowledge/specification]]. Every load-bearing sentence gets a footnote `Grounded in [[assertion]]`, and every own conclusion gets a footnote `Posit: <rationale>. Open evidence question: <question>`. Mirror the referenced assertions and the posit count in the frontmatter. Update the chapter register in [[knowledge/state]].
 
 A chapter that reports the state of research across the sources of a topic is written with the same means and needs no type of its own. Enter through the topic map, and let the three parts fall on the mechanics that already carry them. What the sources agree on becomes sentences grounded in the assertions of the topic. What they disagree on becomes sentences grounded in both sides of a contested pair, which is why taking one side alone raises `W-CONTESTED`. The gap that the vault's own work closes carries no source and becomes a posit footnote with its open evidence question. The topic map's open questions are the register such a gap is read off. A synthesis chapter that later feeds another chapter stays an ordinary row in the chapter register.
+
+### Optional chapter readback
+
+Use this editorial pass on a draft before checking its final form. Read the paragraph without opening the footnotes. What does it allow a reader to conclude? For a definition, check which properties are required. For an empirical result, check the population and method. For a posit, inspect the rationale and open evidence question. Leave contested claims open for human verification.
+
+#### Local revision of empirical results
+
+In the following instruction, observations are the core statements in the distillates. For data, follow the anchor to its inputs and computation.
+
+Edit locally. Start with the draft and preserve its correct evidence. Before changing a sentence, inventory the distinct facts it states. Compare each assertion with its underlying observations and the original source passage. Look for useful details left out even at extraction. Pay particular attention to what was counted, the exact categories included and excluded, how a comparison was constructed and what it cannot establish.
+
+Repair gaps with the smallest supported changes. Keep each result with the condition that makes it interpretable. Preserve distinct limitations separately even when they point to the same conclusion. Replace generic commentary or repetition first. Never supply a detail merely because it seems plausible. Check the revised prose against the original draft fact by fact. Restore any consequential fact accidentally lost, verify its support and check the word limit.
+
+#### After editing
+
+If a useful detail appears only in the source, complete its support in the distillate and assertion before adding it to a grounded sentence. If that is outside the task, flag the gap for the editor. Recheck changed material under [[knowledge/operations#Check]]. Reading alone changes no status.
 
 ## Query
 

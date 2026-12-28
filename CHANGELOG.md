@@ -4,6 +4,12 @@ What changed in the template, for anyone running an instance built from it.
 
 An entry is written when a change makes an existing instance do something or lets it do something new. Everything else stays in the git history, which is the complete record. Each entry names the date, what changed, and whether a running instance has to act. Versions are dates, because instances follow the template by commit rather than by release. The reasons behind template decisions are in [docs/decisions.md](docs/decisions.md).
 
+## 2026-12-28
+
+### Optional chapter readback (no migration)
+
+The [chapter procedure](knowledge/operations.md#optional-chapter-readback) now offers a final comparison between what a reader can infer from the prose and what the source permits. Existing instances can adopt the passage without changing files in the content layers. The [example](examples/prov-entity/README.md#read-the-chapter-against-its-source) illustrates a scope error that can survive a valid link. The schema, review prompts, validation codes and status ladder are unchanged.
+
 ## 2026-12-26
 
 ### Joint synthesis pairs, full data-pair context, honest chapter verdict and stricter schema checks (act where affected)
