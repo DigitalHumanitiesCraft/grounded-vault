@@ -9,7 +9,7 @@ method:
 status: active
 language: en
 created: 2026-08-21
-updated: 2026-12-26
+updated: 2026-12-28
 related: [specification, state]
 ---
 
@@ -103,3 +103,7 @@ Index, schema and operations now exist as copies inside this instance, filled wi
 ## 2026-12-26, knowledge curation against project and independent review
 
 A Promptotyping curate pass (against the project plus an independent read-only review subagent, not grounded against outside sources) verified and corrected metadata drift in this instance: `repository` in `specification.md`, `state.md` and `journal.md` now matches `index.md`, the settled decisions in `specification.md` are restored to chronological order with the superseded 2026-08-21 governance entry marked, and the synced invariant copies reflect the updated template rules. The independent reviewer also flagged that `40_output/grounded-vault-method.md` reports the 2026-08-10 review figures without carrying over the caveats from the data distillates' Appraisal sections (transcription of agent reports without machine-readable logs, same-family reviewer limitation and retired chapter-level pairing); this stays open for the author's decision on whether to revise or freeze the manuscript.
+
+## 2026-12-28, source inventory on a fresh checkout
+
+The manuscript README now explains why a locally acquired source can disappear from an inventory preview. The inventory tool reads originals awaiting ingestion only where the local source files are present. The saved inventory, manuscript, source identifiers and review records remain unchanged.

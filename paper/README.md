@@ -19,7 +19,7 @@ The former German blog chapter on the support gap was not retained when the sour
 
 ## Checks
 
-Run the instance checks from the repository root. The inventory command prints the current table. Compare it with the [saved inventory](knowledge/state.md#source-inventory). Adding `--write` replaces the generated table. The chapter check covers the named output and omits the whole-vault manifest and coverage checks.
+Run the instance checks from the repository root. The inventory command prints the current table. Compare it with the [saved inventory](knowledge/state.md#source-inventory). A fresh checkout can lack originals held locally in `00_sources/`. A source awaiting ingestion then disappears from the preview even if the original still exists elsewhere. Check the acquisition record and the local originals before using `--write` to replace the saved table. The chapter check covers the named output and omits the whole-vault manifest and coverage checks.
 
 ```text
 uv run python tools/inventory.py paper
