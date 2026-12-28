@@ -12,7 +12,7 @@ Human entry point of this vault. What this vault produces and on what topic is s
 
 ## Read the output
 
-- `40_output/` holds the chapters. Footnotes lead to assertions, and from there you click through to the supporting passages.
+Read [[40_output/01-entity-definition]]. Its footnote leads to [[30_assertions/prov-entity-definition]] and then to [[20_distillates/documents/prov-entity#^s1]]. Which aspects of the entity must be fixed? Compare the wording with the source excerpt before deciding what the definition allows.
 
 ## Explore the knowledge
 

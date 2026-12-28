@@ -6,6 +6,12 @@ The example follows the entity definition in the [dated PROV-DM Recommendation](
 
 The retained source is one selected excerpt in [00_sources/prov-entity.txt](00_sources/prov-entity.txt). The complete Recommendation is available at the original URL. Its status and copyright notice accompany the excerpt. The source retains the [W3C document license](https://www.w3.org/copyright/document-license-2023/), which permits redistribution of portions with the required notices. Authored example prose is licensed under CC BY 4.0. [manifest.json](manifest.json) records the exact source and immutable Markdown representation using SHA-256 hashes.
 
+## Read the chapter against its source
+
+The [chapter](40_output/01-entity-definition.md) preserves the qualification that an entity has fixed aspects. A revision saying that every aspect must remain fixed would strengthen the claim while leaving the footnote intact. Follow the [assertion](30_assertions/prov-entity-definition.md) and [distillate](20_distillates/documents/prov-entity.md) to the [excerpt](00_sources/prov-entity.txt). It requires only some fixed aspects. It also allows imaginary entities. Whether that second detail belongs in the chapter depends on the question a reader needs to answer.
+
+This is a small example of the [optional chapter readback](knowledge/operations.md#optional-chapter-readback). Reading alone leaves the review record unchanged. To add imaginary entities to the chapter, first extend the distillate and assertion to cover that detail, then repeat the affected checks.
+
 ## Run the deterministic checks
 
 Run the commands from the repository root. The example uses the repository tools and dependencies.

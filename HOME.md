@@ -22,7 +22,7 @@ Human entry point of this vault. What this vault produces and on what topic is s
 - One topic map per topic of the controlled topic set, in `30_assertions/`.
 - `glossary/` holds the project's terms.
 
-## Understand the machine room
+## Project records
 
 - [[knowledge/index]] for navigation and terminology.
 - [[knowledge/state]] for the source inventory and the chapter register.
@@ -30,4 +30,4 @@ Human entry point of this vault. What this vault produces and on what topic is s
 
 ## How to read a status
 
-What each status means is defined under status ladder in [[knowledge/index]] § Terminology, and which check sets it in [[knowledge/operations]] § Check.
+Check the document status and its dated checks against [[knowledge/index#Status ladder]] and [[knowledge/operations#Check]]. To inspect what the finished paragraph actually communicates, follow [[knowledge/operations#Optional chapter readback]].
