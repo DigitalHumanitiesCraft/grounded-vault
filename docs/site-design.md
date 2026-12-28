@@ -56,9 +56,11 @@ GitHub Pages builds `docs/` with Jekyll. `_config.yml` excludes the field report
 
 On 2026-11-10 the page was checked with headless Chromium at 1440 and 1600 pixels, at 375 and 320 pixels in both languages, at 720 by 450 for 200 percent zoom, with a dark system setting, which leaves the page light, and without JavaScript, where the English page is complete and only the language link, the toggle and the copy buttons are absent. No viewport scrolls the page sideways. A Jekyll build delivered the paths named above. A separate model reviewer read the page against the canonical documents, and its findings on the chapter's status record, the split of the review commands, the reviewer folder outside the repository, the coverage of verification, unsupported limit statements and the German term for resolvable were worked in.
 
-Still open are a run of the example prompts by an agent in a fresh copy, a real screen reader and touch input, a human reading and the owner's acceptance.
+On 2026-12-28, the deployed page at commit `ac822c8` was checked in Chromium in German and English at widths from 320 to 1440 pixels. Neither language produced page-wide horizontal overflow. Switching languages from the findings retained the section. Returning to the top cleared the active navigation item. The theme toggle worked by keyboard and pointer, and the English findings remained readable without JavaScript. The published HTML and script matched the repository text. The excluded documents, project instructions and internal procedure returned HTTP 404 on the site.
 
-The December 2026 text update uses the existing reuse prompt and the definition in step 5 to illustrate optional chapter readback. The findings summarize the direction and uncertainty of the exploratory comparisons. No study records are distributed. The revised example prompts are instructions for a fresh copy. The earlier command checks do not establish that an agent has completed those prompts.
+These browser checks leave the full example run in a fresh copy, touch and screen reader testing, and human acceptance of the page open.
+
+The December 2026 text update uses the existing reuse prompt and the definition in step 5 to illustrate optional chapter readback. The findings distinguish facts retained from the draft from gaps filled during revision. Each trial compares a different instruction with ordinary revision. The comparison measures explicit coverage in prose and leaves the quality of the argument open. No study records are distributed. The revised example prompts are instructions for a fresh copy. The earlier command checks do not establish that an agent has completed those prompts.
 
 ## Decisions
 
