@@ -11,7 +11,7 @@ The public page `docs/index.html` explains Grounded Vault to readers without pri
 | Origin | Where does it come from and what is cited? | Two paragraphs, Promptotyping profile and lineage after `docs/concept.md`, plus the mapping to the Promptotyping check terms |
 | Reuse | How do I start a vault? | Four numbered steps with commands and prompts, then the download block |
 | Example | How does one source travel through every layer? | Ten numbered steps on the public PROV-DM example, each with its prompt or command and a result line naming the file it yields |
-| Limits, licence and citation | What does it not establish, under which terms, how to cite? | Five list items, one licence paragraph, the citation from `CITATION.cff` |
+| Findings, limits, licence and citation | What did the exploratory revisions show, what remains open and how can the work be reused and cited? | Five list items, one licence paragraph, the citation from `CITATION.cff` |
 
 ## Figure
 
@@ -57,6 +57,8 @@ GitHub Pages builds `docs/` with Jekyll. `_config.yml` excludes the field report
 On 2026-11-10 the page was checked with headless Chromium at 1440 and 1600 pixels, at 375 and 320 pixels in both languages, at 720 by 450 for 200 percent zoom, with a dark system setting, which leaves the page light, and without JavaScript, where the English page is complete and only the language link, the toggle and the copy buttons are absent. No viewport scrolls the page sideways. A Jekyll build delivered the paths named above. A separate model reviewer read the page against the canonical documents, and its findings on the chapter's status record, the split of the review commands, the reviewer folder outside the repository, the coverage of verification, unsupported limit statements and the German term for resolvable were worked in.
 
 Still open are a run of the example prompts by an agent in a fresh copy, a real screen reader and touch input, a human reading and the owner's acceptance.
+
+The December 2026 text update uses the existing reuse prompt and the definition in step 5 to illustrate optional chapter readback. The findings summarize the direction and uncertainty of the exploratory comparisons. No study records are distributed. The revised example prompts are instructions for a fresh copy. The earlier command checks do not establish that an agent has completed those prompts.
 
 ## Decisions
 

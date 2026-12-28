@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounded Vault</title>
-<meta name="description" content="A repository architecture for knowledge bases in which every substantive statement carries a machine-resolvable anchor to its source, checked by validation, machine review and human verification.">
+<meta name="description" content="Trace scientific claims to their sources and check which qualifications survive revision. Grounded Vault includes a worked example and prompts for AI agents.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <script>
   // Light is the default whatever the system setting (owner decision of 2026-11-10); a stored
@@ -37,7 +37,7 @@
       <li><a href="#origin" data-t="nav.origin">Origin</a></li>
       <li><a href="#reuse" data-t="nav.reuse">Reuse</a></li>
       <li><a href="#example" data-t="nav.example">Example</a></li>
-      <li><a href="#limits" data-t="nav.limits">Limits</a></li>
+      <li><a href="#limits" data-t="nav.limits">Findings and limits</a></li>
       <li><a href="#citation" data-t="nav.citation">Citation</a></li>
     </ul>
   </nav>
@@ -58,7 +58,7 @@
 
 <section id="top" class="part intro" aria-labelledby="title">
   <h1 id="title">Grounded Vault</h1>
-  <p class="lead dh-prose" data-t="intro.lead">A repository architecture for knowledge bases in which every substantive statement carries a machine-resolvable anchor to its source, down to the single passage, dataset row or computation. AI agents build this structure, and the architecture makes no claim that the content is true. The result is an audit object for people who write reports, proposals or studies with an AI agent and need experts to check them passage by passage.</p>
+  <p class="lead dh-prose" data-t="intro.lead">Grounded Vault is a repository template for researchers writing reports, proposals or studies with AI agents. Follow a sentence back through its supporting claims to a passage, data row or calculation. Read the finished paragraph again to see whether it still states the conditions that make the claim accurate.</p>
 
   <figure class="dh-figure main-figure">
     <div class="dh-figure__canvas" tabindex="0" role="region" aria-label="Figure of the provenance chain, scrolls sideways on narrow screens" data-t-label="figure.region">
@@ -67,23 +67,23 @@
   </figure>
 
   <div class="dh-prose figure-prose">
-    <p data-t="figure.p1" data-t-html>An AI agent builds the chain from the bottom up. A <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#source">source</a> is kept as it arrived, and a publication whose full text may not be stored enters as its bibliographic record. Its <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#markdown-representation">Markdown representation</a> is converted once and never edited, with a <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#block-id">block ID</a> on each passage a statement could rest on. A <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#distillate">distillate</a> condenses one source into core statements, each with one anchor and a statement ID. An <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#assertion">assertion</a> states one matter and rests on one or more core statements, and a <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#chapter">chapter</a> of the output footnotes every load-bearing sentence to an assertion. An own conclusion stands in the chapter as a <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#posit">posit</a>, with its rationale and its open evidence question.</p>
-    <p data-t="figure.p2" data-t-html>Each anchor points one layer down and resolves by machine. This <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#grounding">grounding</a> is a structure an agent can produce and says nothing about whether a statement is true. <span class="cat cat-validation">Validation</span> by <code>tools/validate.py</code> checks resolvability and form. In <span class="cat cat-review">machine review</span> a second Large Language Model (LLM), which sees only the pair and never the producing agent's reasoning, judges each statement against the location below it. <span class="cat cat-verification">Verification</span> by the person named as verification role turns a confirmed relation into <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#evidence">evidence</a>.</p>
-    <p data-t="figure.p3" data-t-html>A status is set only after its checks ran, with their dates recorded in the file. Distillates and assertions reach <code>validated</code> through validation and machine review, a chapter through validation once every assertion it cites is <code>validated</code>, and only verification sets <code>verified</code>. A document never stands higher than the anchors it rests on, as the <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#status-ladder">status ladder</a> defines, and the procedures are fixed in <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/operations.md#check"><code>operations.md</code></a>.</p>
+    <p data-t="figure.p1" data-t-html>An agent starts with a <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#source">source</a>. A local document becomes a <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#markdown-representation">Markdown representation</a> with a stable <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#block-id">block ID</a> for each passage. The agent keeps the original and the representation unchanged. For publications held elsewhere, a bibliographic record identifies the work. A <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#distillate">distillate</a> records the core statements from one source, each with its own ID and a reference to the evidence. An <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#assertion">assertion</a> draws on one or more of these statements. In the <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#chapter">chapter</a>, a footnote links each substantive source-based claim to an assertion. Authors mark their own conclusions as <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#posit">posits</a> and give the rationale and the question that remains open.</p>
+    <p data-t="figure.p2" data-t-html>A reader can follow each link in this chain, called <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#grounding">grounding</a>. <span class="cat cat-validation">Validation</span> checks the document structure and whether the links resolve. During <span class="cat cat-review">machine review</span>, a language model compares a core statement with its source or an assertion with its supporting statements. Only the person responsible for <span class="cat cat-verification">verification</span> can confirm that a particular connection qualifies as <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#evidence">evidence</a>.</p>
+    <p data-t="figure.p3" data-t-html>Each file records the date of each completed check. Distillates and assertions need both validation and machine review to reach <code>validated</code>. A chapter can reach that status after validation if all cited assertions have reached it. Only human verification can set <code>verified</code>. The <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/index.md#status-ladder">status ladder</a> limits each document to the lowest status of its supporting records. See the <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/operations.md#check">check procedures</a>.</p>
   </div>
 </section>
 
 <section id="origin" class="part" aria-labelledby="origin-title">
   <h2 id="origin-title" data-t="origin.title">Origin</h2>
   <div class="dh-prose">
-    <p data-t="origin.p" data-t-html>Grounded Vault is a profile of <a href="https://dhcraft.org/Promptotyping/">Promptotyping</a> for knowledge work under an evidence obligation. It takes over the maintained project knowledge in <code>knowledge/</code> and adds the anchor from every statement to its source. It draws on historical source criticism for the relational concept of evidence, on historical work practice and nanopublications for the assertion paired with its provenance, on scholarly digital editing for validating a corpus against its own schema, and on data management for provenance as a machine-traversable relation, as W3C PROV standardises it. The <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/docs/concept.md">concept paper</a> gives the reasons, and the repository is cited as given under <a href="#citation">Citation</a>.</p>
-    <p data-t="origin.terms" data-t-html>The Promptotyping manuscript divides checking into the same three positions under other names. What this repository calls validation, the check by a script, the manuscript calls verification, and the judgement of a person, here verification, is its scholarly validation. Machine review stands in the place of its agentic review, in a narrower form, because the reviewing LLM judges only the pair it is given.</p>
+    <p data-t="origin.p" data-t-html>Grounded Vault adapts <a href="https://dhcraft.org/Promptotyping/">Promptotyping</a> to writing that readers need to check against sources. In Promptotyping, researchers and AI agents build a prototype using project knowledge in <code>knowledge/</code> and revise that knowledge as they test the result. Grounded Vault also links claims to their origins. Like a nanopublication, an assertion states a single claim and records where it comes from. The <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/docs/concept.md">concept paper</a> explains how historical source criticism, scholarly digital editing and the W3C PROV data model inform the design.</p>
+    <p data-t="origin.terms" data-t-html>The Promptotyping manuscript calls the script check <em>verification</em> and the expert judgement <em>scholarly validation</em>. In Grounded Vault these are validation and verification, respectively. Machine review is a focused form of <em>agentic review</em>. A large language model (LLM) judges a claim against the supporting material supplied with it.</p>
   </div>
 </section>
 
 <section id="reuse" class="part" aria-labelledby="reuse-title">
   <h2 id="reuse-title" data-t="reuse.title">Reuse</h2>
-  <p class="dh-prose" data-t="reuse.lead" data-t-html>The template needs <a href="https://git-scm.com/downloads">Git</a>, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and a coding agent that reads and writes files, such as <a href="https://code.claude.com/docs/en/setup">Claude Code</a> or Codex. <a href="https://obsidian.md">Obsidian</a> is optional for following the links.</p>
+  <p class="dh-prose" data-t="reuse.lead" data-t-html>To use the template, install <a href="https://git-scm.com/downloads">Git</a>, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for the Python environment. Use a coding agent that can read and write files, such as <a href="https://code.claude.com/docs/en/setup">Claude Code</a> or Codex. <a href="https://obsidian.md">Obsidian</a> is optional for following the links.</p>
   <ol class="steps">
     <li>
       <h3 data-t="reuse.s1">Create your repository</h3>
@@ -100,7 +100,7 @@ uv run python tools/validate.py .</code></pre>
     </li>
     <li>
       <h3 data-t="reuse.s3">Set the parameters with the agent</h3>
-      <p data-t="reuse.s3.text">The agent asks for purpose, topics, source types, genre, language, verification role, review mechanism, style sheet and harness rules.</p>
+      <p data-t="reuse.s3.text">The agent asks about purpose, topics, sources, genre, language and style. Decide who verifies the evidence, which checks to run and what rules the agent should follow in your working environment.</p>
       <figure class="dh-code prompt">
         <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prompt"/></svg><span data-t="label.prompt">Prompt</span></figcaption>
 <pre lang="en"><code>Instantiate this Grounded Vault template for my project. Follow the section Prompt for the first agent session in SETUP.md and ask me one question at a time.</code></pre>
@@ -108,10 +108,10 @@ uv run python tools/validate.py .</code></pre>
     </li>
     <li>
       <h3 data-t="reuse.s4">Carry one source through every layer</h3>
-      <p data-t="reuse.s4.text" data-t-html>Place one original in <code>00_sources/</code> first, where it stays out of Git by default. One full pass shows whether the rules fit the material before a second source is touched.</p>
+      <p data-t="reuse.s4.text" data-t-html>Place one original in <code>00_sources/</code>, outside Git by default. After drafting, try the optional <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/knowledge/operations.md#optional-chapter-readback">chapter readback</a>. Read the paragraph without its footnotes. Which conclusion would you draw? Trace it back to the source and check whether a missing condition changes its meaning.</p>
       <figure class="dh-code prompt">
         <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prompt"/></svg><span data-t="label.prompt">Prompt</span></figcaption>
-<pre lang="en"><code>Take the source 00_sources/&lt;file&gt; through the first production cycle in SETUP.md, steps 1 to 6. Stop after each layer and show me the validator output.</code></pre>
+<pre lang="en"><code>Take the source 00_sources/&lt;file&gt; through the first production cycle in SETUP.md, steps 1 to 6. Pause after each layer and show the validation results. Before the final chapter check, use the optional chapter readback in knowledge/operations.md. Preserve accurate details, repair gaps in their supporting layers and compare the revised paragraph with the draft. Flag any unresolved claims.</code></pre>
       </figure>
     </li>
   </ol>
@@ -136,9 +136,9 @@ uv run python tools/validate.py .</code></pre>
       <h3 data-t="ex.s1">Instantiate for the example</h3>
       <figure class="dh-code prompt">
         <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prompt"/></svg><span data-t="label.prompt">Prompt</span></figcaption>
-<pre lang="en"><code>Instantiate this Grounded Vault template. Follow the section Prompt for the first agent session in SETUP.md, but take the class B parameters from examples/prov-entity/knowledge/specification.md instead of asking me, write no harness rules beyond those CLAUDE.md already carries, and register one planned chapter, 40_output/01-entity-definition, in the chapter register. Keep examples/ in place and delete README.md, CITATION.cff and codemeta.json without asking. Then copy examples/prov-entity/00_sources/prov-entity.txt into 00_sources/, and read no other file under examples/ until I ask you to compare.</code></pre>
+<pre lang="en"><code>Instantiate this Grounded Vault template. Follow the section Prompt for the first agent session in SETUP.md, but take the project decisions (class B in SETUP.md) from examples/prov-entity/knowledge/specification.md instead of asking me, keep the existing agent instructions in CLAUDE.md, and register one planned chapter, 40_output/01-entity-definition, in the chapter register. Work only in this fresh example copy. Keep examples/ in place and adapt README.md, CITATION.cff and codemeta.json to identify the example. Then copy examples/prov-entity/00_sources/prov-entity.txt into 00_sources/, and read no other file under examples/ until I ask you to compare.</code></pre>
       </figure>
-      <p class="step-result" data-t="ex.r1" data-t-html><code>knowledge/specification.md</code> with the example's parameters and the topic map <code>30_assertions/MOC-Provenance.md</code>.</p>
+      <p class="step-result" data-t="ex.r1" data-t-html><code>knowledge/specification.md</code> with the example's parameters and <code>30_assertions/MOC-Provenance.md</code>, the topic map listing assertions about provenance.</p>
     </li>
     <li>
       <h3 data-t="ex.s2">Ingest the source</h3>
@@ -165,12 +165,12 @@ uv run python tools/validate.py .</code></pre>
       <p class="step-result" data-t="ex.r4" data-t-html><code>30_assertions/prov-entity-definition.md</code>, grounded in <code>[[20_distillates/documents/prov-entity#^s1]]</code> and listed in the topic map.</p>
     </li>
     <li>
-      <h3 data-t="ex.s5">Write the chapter</h3>
+      <h3 data-t="ex.s5">Write the chapter and check its scope</h3>
       <figure class="dh-code prompt">
         <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prompt"/></svg><span data-t="label.prompt">Prompt</span></figcaption>
-<pre lang="en"><code>Write the chapter 40_output/01-entity-definition.md as one paragraph on the entity definition, and validate it in chapter scope.</code></pre>
+<pre lang="en"><code>Write 40_output/01-entity-definition.md as one paragraph grounded in the entity definition. Read it without the footnote. What does it require to be fixed? Check the wording against the assertion, distillate and source. Correct any change in scope, then validate the chapter.</code></pre>
       </figure>
-      <p class="step-result" data-t="ex.r5" data-t-html><code>40_output/01-entity-definition.md</code>, one sentence with the footnote <code>Grounded in [[30_assertions/prov-entity-definition]]</code>, and the validator reports <code>CHAPTER FORM-CLEAN</code> together with the chapter's current status.</p>
+      <p class="step-result" data-t="ex.r5" data-t-html>In <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/examples/prov-entity/40_output/01-entity-definition.md"><code>40_output/01-entity-definition.md</code></a>, the footnote points to <code>[[30_assertions/prov-entity-definition]]</code>. The <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/examples/prov-entity/00_sources/prov-entity.txt">source</a> requires only <em>some</em> aspects of an entity to be fixed. Replacing “some” with “all” would change the definition. The same link could still pass validation as <code>CHAPTER FORM-CLEAN</code>.</p>
     </li>
     <li>
       <h3 data-t="ex.s6">Export the pairs</h3>
@@ -191,7 +191,7 @@ uv run python tools/validate.py .</code></pre>
     </li>
     <li>
       <h3 data-t="ex.s8">Book the verdicts</h3>
-      <p data-t="ex.s8.text" data-t-html>Copy <code>verdicts.jsonl</code> into the repository root. Run the second command only when the first reports no deviating verdict.</p>
+      <p data-t="ex.s8.text" data-t-html>Copy <code>verdicts.jsonl</code> into the repository root. Run the first command. If any verdict differs from <code>fully supports</code>, inspect the claim and its source, correct the gap and repeat steps 6 and 7. Use <code>--apply</code> only after the first command confirms that every pair passes.</p>
       <figure class="dh-code">
         <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg><span data-t="label.shell">Shell, in the repository root</span></figcaption>
 <pre lang="en"><code>uv run python tools/review.py judge . --verdicts verdicts.jsonl</code></pre>
@@ -223,13 +223,13 @@ uv run python tools/validate.py examples/prov-entity --chapter 40_output/01-enti
 </section>
 
 <section id="limits" class="part" aria-labelledby="limits-title">
-  <h2 id="limits-title" data-t="limits.title">Limits, licence and citation</h2>
+  <h2 id="limits-title" data-t="limits.title">Findings, limits, licence and citation</h2>
   <ul class="rows dh-prose">
-    <li data-t="limits.check">The architecture makes each statement checkable and records how far it has been checked. Whether a grounding relation holds as evidence is decided by verification alone.</li>
-    <li data-t="limits.grounding">A freshly built vault holds grounding only. Where verification samples, only the sampled relations are evidence.</li>
-    <li data-t="limits.review">Machine review is probabilistic and pre-filters the pairs for verification. A reviewer of another model family is recommended, and the family alone does not establish independence.</li>
-    <li data-t="limits.sentence">Validation finds a paragraph without any footnote. An unsupported sentence inside a cited paragraph is found only by reading.</li>
-    <li data-t="limits.extension">Images whose content is not text, and code as output, are named extension points without a worked-out anchor.</li>
+    <li data-t="limits.design">In an exploratory comparison, AI agents revised the same scientific drafts with the same sources and word limits. Other agents checked which preselected facts each text stated correctly and in full. They could not see which instructions the writers had received.</li>
+    <li data-t="limits.results">A broad request to reconsider the argument preserved fewer details than ordinary revision. In a second trial, agents were asked to preserve accurate details, repair specific gaps and compare the result with the draft. This approach preserved more details than ordinary revision.</li>
+    <li data-t="limits.uncertainty">We developed the second instruction on the same small set of tasks. Writers and assessors used the same model family. The differences were statistically inconclusive. The comparison leaves open whether the procedure improves argument quality or works on new topics.</li>
+    <li data-t="limits.repair">Some details recovered in the prose were still missing from the assertions. If a detail appears only in the source, complete the distillate and assertion first. Recheck the affected passages. A chapter readback alone changes no verification status.</li>
+    <li data-t="limits.scope">Machine review can miss errors. A different model family may help but cannot guarantee independence. If a person verifies a sample, only the connections they confirm count as evidence. Anchors for non-textual images and code as output remain open design questions.</li>
   </ul>
   <p class="dh-prose" data-t="limits.licence" data-t-html>Authored text is licensed under <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/LICENSE">CC BY 4.0</a>, code in <code>tools/</code>, <code>tests/</code> and executable examples under <a href="https://github.com/DigitalHumanitiesCraft/grounded-vault/blob/main/LICENSE-MIT">MIT</a>, and the PROV-DM excerpt keeps the W3C document licence. The shared DHCraft files, the DHCraft logo and the fonts keep <a href="assets/dhcraft/LICENSE.md">their own terms</a>.</p>
   <figure class="dh-code" id="citation">
