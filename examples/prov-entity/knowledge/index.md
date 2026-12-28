@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: "2026-10-03"
-updated: "2026-12-26"
+updated: "2026-12-28"
 related: [specification, schema, operations, state, journal]
 ---
 
@@ -21,6 +21,7 @@ Human readers start at [[HOME]], and agents start at `CLAUDE.md`, which routes o
 
 - To understand the project, read [[knowledge/specification]] for purpose and parameters, then [[knowledge/state]] for where work stands.
 - To produce or check content, read [[knowledge/schema]] for what a well-formed artifact is and [[knowledge/operations]] for the chain that produces it.
+- To revise a chapter, start with [[knowledge/operations#Optional chapter readback]]. If the sentence needs new evidence, return to [[knowledge/operations#Build assertions]] and its supporting distillates. For formal checks and their scope, see [[knowledge/operations#Check]].
 - To understand a past decision, read [[knowledge/journal]], which is append-only with the newest entry last.
 
 ## The six project knowledge documents
