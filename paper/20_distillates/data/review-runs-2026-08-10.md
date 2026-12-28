@@ -5,9 +5,9 @@ representation: "[[10_markdown/data/review-runs-2026-08-10]]"
 topics: ["[[Instances]]", "[[Verification]]"]
 status: grounded
 checked:
-  validation: 2026-09-27
+  validation: 2026-12-28
 created: 2026-08-10
-updated: 2026-09-27
+updated: 2026-12-28
 ---
 
 # Distillate: Machine review runs, first pass
@@ -32,7 +32,7 @@ The first-pass review runs recorded on 2026-08-10 by the Grounded Vault paper in
 
 ## Appraisal
 
-The dataset is a transcription of agent reports rather than a log written by the reviewing process itself, which is its central weakness and the reason it should not be read as a measurement. Its value lies in the order of magnitude and in the distribution across layers, both of which show where the checking effort of an instance actually falls. The distillate layer carries four fifths of the pairs, which follows from the schema, since every statement of every source is a pair while an assertion binds only a handful of them.
+The orchestrating agent transcribed the reviewers’ document totals. No underlying machine readable verdict log survives in this dataset. A count of pairs measures neither elapsed time nor the difficulty of a judgement. The chapter row refers to the earlier blog text. Its count belongs to that historical review protocol.
 
 ## Related
 

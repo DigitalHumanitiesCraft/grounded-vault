@@ -2,7 +2,7 @@
 type: moc
 topic: "Instances"
 created: 2026-08-10
-updated: 2026-09-27
+updated: 2026-12-28
 ---
 
 # MOC: Instances
@@ -12,6 +12,7 @@ What a real instance did, recorded from the instance itself. It covers the sourc
 - [[30_assertions/first-review-pass-concentrates-at-the-distillate-layer]], the size and the layer distribution of the first review pass of the source instance on 2026-08-10.
 - [[30_assertions/modality-drift-is-the-most-frequent-recorded-defect]], the recorded defects of the source instance on 2026-08-10 and the categories they fall into.
 - [[30_assertions/no-recorded-verdict-was-contradicts-or-not-in-the-text]], the two harshest verdicts of the contract went unused in the record of the source instance.
+- [[30_assertions/review-rounds-revisit-five-flagged-keys]], first and repeat judgements for the same layer, document and anchor.
 
 ## Open questions
 

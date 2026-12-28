@@ -3,17 +3,16 @@ type: distillate
 source-type: document
 representation: "[[10_markdown/documents/liu-2024-lost-in-the-middle]]"
 topics: ["[[Architecture]]", "[[Agentic Workflow]]"]
-status: validated
+status: grounded
 checked:
-  validation: 2026-08-10
-  machine-review: 2026-08-10
+  validation: 2026-12-28
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-28
 ---
 
 # Distillate: Lost in the Middle: How Language Models Use Long Contexts
 
-The source shows by controlled experiment that a language model's use of its input context depends on where in the context the relevant information sits, and that more context is not reliably better.
+The authors tested how the position of relevant information affected Large Language Models (LLMs) answering questions about several documents or retrieving a value by its key.
 
 ## Core statements
 
@@ -23,9 +22,9 @@ The source shows by controlled experiment that a language model's use of its inp
 
 - The source reports a U-shaped performance curve with a primacy and a recency bias, and reports that GPT-3.5-Turbo answering from relevant information placed in the middle of its context performs below its own closed-book performance of 56.1%. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b06]] ^s3
 
-- The source reports that a model and its extended-context counterpart perform nearly identically where the input context fits in the context window of both, so a larger context window does not by itself mean better use of the context. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b23]] ^s4
+- GPT-3.5-Turbo and its 16K counterpart performed nearly identically with 10 and 20 documents, which fit in both context windows. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b23]] ^s4
 
-- The source builds its multi-document question answering task so that exactly one of the k input documents contains the answer and the remaining documents are distractors. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b15]] ^s5
+- The researchers designed the multi-document question answering task to include one document containing the answer among k input documents, with the remaining documents serving as distractors. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b15]] ^s5
 
 - The source draws its questions from NaturalQuestions-Open, using the 2655 queries whose annotated long answer is a paragraph, with Wikipedia passages of at most 100 tokens as the documents. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b16]] ^s6
 
@@ -45,7 +44,7 @@ The source shows by controlled experiment that a language model's use of its inp
 
 - The source reports that MPT-30B shows the U-shaped curve with and without instruction fine-tuning, and that fine-tuning narrows the gap between best and worst case from nearly 10% to around 4%. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b39]] ^s14
 
-- The source reports that the U-shaped curve appears only in sufficiently large models, with the 7B Llama-2 models solely recency-biased while the 13B and 70B models show the curve. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b41]] ^s15
+- In the Llama-2 comparison the 7B variants showed only recency bias, while the 13B and 70B variants followed a U-shaped curve. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b41]] ^s15
 
 - The source reports that reader performance saturates long before retriever performance does, and that using more than 20 retrieved documents improves the reader by only 1.5% for GPT-3.5-Turbo and 1% for Claude-1.3 while significantly increasing the input context length. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b44]] ^s16
 
@@ -55,6 +54,22 @@ The source shows by controlled experiment that a language model's use of its inp
 
 - The source connects the observed U-shaped curve to the serial-position effect known from psychology. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b45]] ^s19
 
+- For multi-document question answering, the researchers scored an output as correct if it contained any annotated NaturalQuestions answer. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b19]] ^s20
+
+- Accuracy in multi-document question answering was often highest at the beginning or end of the context. At its worst positions in the 20- and 30-document conditions, GPT-3.5-Turbo scored below its 56.1% accuracy without documents. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b22]] ^s21
+
+- Repeating the query before and after the data yielded nearly perfect synthetic key-value retrieval but barely changed the performance trends in multi-document question answering. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b10]] ^s22
+
+- The researchers selected relevant Wikipedia passages that contained none of the annotated answers as distractors and presented them in decreasing order of relevance. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b17]] ^s23
+
+- The researchers compared prompts containing 10, 20 or 30 documents with two controls, one without documents and one with only the document containing the answer. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b21]] ^s24
+
+- The researchers used random identifiers to minimise the influence of natural language features on key-value retrieval. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b26]] ^s25
+
+- In the open-domain experiment the researchers varied how many Wikipedia documents they retrieved and measured retrieval recall separately from the presence of an annotated answer in the output. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b43]] ^s26
+
+- The authors proposed reranking passages or shortening the retrieved list as possible ways to improve the use of retrieved context. [[10_markdown/documents/liu-2024-lost-in-the-middle#^b44]] ^s27
+
 ## Terms
 
 - **Primacy bias**: the tendency of a model to use relevant information better when it stands at the very beginning of the input context [[10_markdown/documents/liu-2024-lost-in-the-middle#^b06]]
@@ -63,13 +78,13 @@ The source shows by controlled experiment that a language model's use of its inp
 
 ## Open questions
 
-- The source measures accuracy by substring match of an annotated answer and does not settle how the positional effect behaves under a stricter measure of answer quality.
-- The source shows the effect on retrieval and question answering and leaves open whether the same curve governs tasks that must combine information from several positions at once.
-- The source names reranking and list truncation as promising remedies without measuring either.
+- How sensitive is the result to requiring a justified answer instead of the occurrence of an answer string?
+- How does position affect the synthesis of evidence distributed across passages?
+- How would reranking and truncation change performance on that synthesis task?
 
 ## Appraisal
 
-The paper is the standard reference for positional sensitivity in long contexts, and its controlled design is what earns it that standing, since it varies one thing at a time against a fixed answer set instead of inferring the effect from a benchmark score. For this vault the finding bears directly on how a source is handed to an agent: a long, undifferentiated context is not equivalent to a short, targeted one, and an anchor that points a later run at a specific passage is doing work that a large context window does not do for free. The evaluated models are those of 2023, so the concrete numbers age; the evaluation protocol the paper proposes, showing a minimal difference between best-case and worst-case position, is what survives and is the part this vault would apply to a current model. The synthetic key-value task deliberately strips out language, which makes it a clean test of retrieval and a weak proxy for the reading that a distillation step actually performs.
+The experiment isolates a position effect when one passage contains an answer. The key-value task provides a useful control because the same change in query placement has different consequences for the two tasks. Neither measure tests whether a source warrants an interpretation. For the manuscript, the relevant comparison would vary where a qualification appears while holding the claim and the source text fixed. The stored selection omits the model catalogue, parts of the related work and the appendices.
 
 ## Related
 

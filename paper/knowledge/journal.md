@@ -107,3 +107,22 @@ A Promptotyping curate pass (against the project plus an independent read-only r
 ## 2026-12-28, source inventory on a fresh checkout
 
 The manuscript README now explains why a locally acquired source can disappear from an inventory preview. The inventory tool reads originals awaiting ingestion only where the local source files are present. The saved inventory, manuscript, source identifiers and review records remain unchanged.
+
+## 2026-12-28, source coverage and units of review
+
+The baseline is `36bffa6`. The selection follows the September coverage entry. The source representations, data files, imported statement identifiers and existing block assignments are unchanged. Of 448 blocks in the eight stored texts, 136 had at least one statement before the revision and 255 afterwards. Repeated references to a block count once. The threshold remains one half. Coverage measures the selection of passages in each representation. It gives no estimate of fidelity, completeness of the publication or acceptance of the manuscript.
+
+### Source selection
+
+- The legal study separates an incomplete answer from a false attribution and limits the interpretation of its challenge set. Table 3 supplies ten paired examples. Its two sides are stored separately so that the generated answers remain distinguishable from the authors’ corrections. Cases 6 and 7 share a pair of blocks. Case 8 supplies the opening example, with the study as the source for the account of the court. No legal finding was independently adjudicated.
+- The bibliography study distinguishes fabricated entries from errors among identifiable works. The generative search audit and ALCE use different rules for partial contributions. The two citation example applies those rules to a constructed case. It supplies no measured performance comparison.
+- The summarisation study distinguishes a distributional difference from a change in a single summary. The chapter reports odds under the two tested prompts. It avoids rankings where tables and prose disagree. The context study separates retrieval of a specified value from answering a question across documents. The detailed results at b34 and b39 cover the questions raised at b09 and b11.
+- The self preference discussion concerns arXiv version 1. Its absence of a human preference baseline cannot be generalised to the later conference paper. The results at pk39 and pk43 cover the earlier summaries at pk09 and pk35. The Promptotyping text is labelled 31 July. All 79 stored blocks match commit `1323060` of 9 August in the reference project. Four differ from `3c9881f` of 31 July. The version comparison is in the distillate appraisal. The manuscript distinguishes a possible effect of metadata from an observed error.
+
+The full stored representations were read and checked against available article texts and method sections. Some representations are excerpts. The comparison used the preprint for the search audit. Supplementary datasets and the external studies’ statistical analyses were not replicated. The scope of each anchored statement remains the stored passage.
+
+### Reconciliation of the two historical tables
+
+The [round analysis](../tools/analysis/review_rounds.py) groups reservations by round and matches records on layer, document and anchor. The source table contains 96 first round reservations and five later ones at previously flagged keys. One of the 32 modality drift labels belongs to the later round. The separate runs table has 501 first round pairs. The first round assertion and chapter row counts agree with the reported totals for each document. The distillate table omits passing judgements. No first round count of recorded judgements exceeds its corresponding run total.
+
+The chapter now distinguishes counts of pairs from duration and explains the historical chapter unit, transcription from reviewer reports and shared model family. The old blog text and the original review reports cannot be reconstructed from the CSV files. An independent reading checked both tables and identified overstatements about reconstructing wording, the transcription example and the use of the term evidence. All three were revised. This reading gives no formal machine review or human verification status.

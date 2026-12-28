@@ -3,30 +3,29 @@ type: assertion
 topics: ["[[Verification]]"]
 status: grounded
 checked:
-  validation: 2026-08-10
-  machine-review: 2026-08-10
+  validation: 2026-12-28
 grounding:
   - "[[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s4]]"
   - "[[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s5]]"
+  - "[[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s15]]"
   - "[[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s6]]"
-  - "[[20_distillates/documents/liu-2023-evaluating-verifiability-generative-search-engines#^s2]]"
 contested-with: []
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-28
 ---
 
-# A resolvable citation that fails to support its statement is a distinct and harder to detect error class
+# The legal benchmark distinguishes missing authority from misleading authority
 
 ## Statement
 
-Where a system cites real documents, the citation relation can still break. A response counts as misgrounded when its key propositions are cited but the citation misinterprets its source or names an inapplicable one, and a misgrounded response counts as a hallucination in the same sense as an incorrect statement. Detecting this class costs the user more than detecting an outright fabricated case, because it requires opening the cited references, reading and understanding them, assessing their authority and comparing them with the propositions they are meant to support. In the audited generative search engines only 74.5% of citations support the sentence they are attached to.
+The legal benchmark classifies a correct answer without the required citations as incomplete. A response that misinterprets a cited source or relies on an inapplicable authority counts as a hallucination, as does an incorrect response. The authors explain that assessing applicability requires reading and comparing the cited authorities.
 
 ## Support
 
-- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s4]] — supplies the definition of misgrounded as cited but misinterpreting or inapplicable, which separates this class from the missing citation.
-- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s5]] — establishes that a misgrounded response is a hallucination on a par with an incorrect statement.
-- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s6]] — supplies the detection cost that makes this class harder to catch than a fabricated case.
-- [[20_distillates/documents/liu-2023-evaluating-verifiability-generative-search-engines#^s2]] — supplies the measured share of citations that support their sentence, without separating the error classes.
+- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s4]] Distinguishes missing and misapplied authority.
+- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s5]] Defines the disjunctive rule for hallucination.
+- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s15]] Gives the classification for a correct answer lacking authority.
+- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s6]] Explains what a reader would have to inspect.
 
 ## Related
 

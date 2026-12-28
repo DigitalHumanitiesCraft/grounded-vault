@@ -3,17 +3,16 @@ type: distillate
 source-type: document
 representation: "[[10_markdown/documents/promptotyping-specification-2026-07-31]]"
 topics: ["[[Architecture]]", "[[Agentic Workflow]]", "[[Verification]]"]
-status: validated
+status: grounded
 checked:
-  validation: 2026-08-10
-  machine-review: 2026-08-10
+  validation: 2026-12-28
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-28
 ---
 
 # Distillate: Promptotyping, Specification of the Method, chapters 1 and 2
 
-The method paper of Promptotyping in its review draft of 31 July 2026, from which the vault takes the definitions of the method, of its knowledge base, of its four forms of work, and of the four differentiated forms of checking.
+The Promptotyping review draft distinguishes what contributors record as project knowledge from the findings they still need to assess. The stored text comprises chapters 1 and 2, labelled version 0.9 and dated 31 July 2026.
 
 ## Core statements
 
@@ -75,6 +74,32 @@ The method paper of Promptotyping in its review draft of 31 July 2026, from whic
 
 - The paper requires the accepted state to remain identifiable and reconstructable and the relation on which acceptance rests to remain recoverable through a repository release, an archived deposit or another durable reference, prescribes neither GitHub nor Semantic Versioning, and counts a renewed implementation using another model, harness or project state as a new iteration rather than a silent reproduction of the earlier promptotype. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p079]] ^s29
 
+- The four recurrent forms of work establish the project knowledge base and provide occasions to examine and revise it. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p028]] ^s30
+
+- Observations from Exploration enter maintained project knowledge only through interpretation and Distillation. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p035]] ^s31
+
+- Implementation is provisionally sufficient when contributors can run, inspect and identify the version they will discuss and check. Acceptance for a purpose is still pending. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p042]] ^s32
+
+- The author presents the project cases as reconstructions of documented practice and excludes comparative evaluation from their scope. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p044]] ^s33
+
+- In a controlled comparison in SZD, a transcription could include details from the richer metadata in the prompt even when those details were absent from the image. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p048]] ^s34
+
+- In ZBZ, the character error rate measured deviation from a selected reference under specified extraction and comparison rules. The result depended on editorial decisions about the reference and the phenomena included. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p059]] ^s35
+
+- An implementation can meet formal requirements and still fail scholarly validation if the requirements or mapping misrepresent the material or its intended use. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p004]] ^s36
+
+- Preparation requires access to the material for inspection and computation and documentation of its provenance and known limitations. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p031]] ^s37
+
+- In Exploration, a script can examine a large collection in the project environment while only profiles and selected examples enter the working context of the agent. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p034]] ^s38
+
+- If implementation changes how contributors understand the project, they revise the relevant knowledge documents so the finding survives the immediate code correction. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p041]] ^s39
+
+- In ZBZ the project documentation identifies phenomena missing from the reference TEI that consequently cannot be compared against that reference. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p049]] ^s40
+
+- When testing the mobility interfaces, project partners identified visualisations that could suggest more precision, completeness or certainty than the material warranted. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p066]] ^s41
+
+- The contributors accepted the proposal demonstrator for a funding application. This decision left corpus-wide philological adequacy and transfer into production open. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p074]] ^s42
+
 ## Terms
 
 - **Promptotyping**: an iterative, knowledge-driven method for developing project-specific digital research artefacts from structured research data and maintained project knowledge through Context Engineering and Agentic Engineering. [[10_markdown/documents/promptotyping-specification-2026-07-31#^p019]]
@@ -88,13 +113,14 @@ The method paper of Promptotyping in its review draft of 31 July 2026, from whic
 
 ## Open questions
 
-- The paper states that agentic review yields probabilistic evidence but gives no rule for how much of it substitutes for, or reduces, human examination.
-- It requires the accepted state to remain reconstructable without saying what minimum record makes a reconstruction possible.
-- It names no procedure by which the adequacy of maintained project knowledge is judged apart from the practical test of continuation.
+- Which findings of agentic review require separate examination at the source for a particular purpose?
+- What minimum record lets another contributor reconstruct the grounds for acceptance?
 
 ## Appraisal
 
-A review draft, not peer-reviewed, written by the operator of this vault, and explicit about its own evidential limits, since it presents its project cases as methodologically guided reconstructions of documented practice rather than as comparative evaluation. Its strength for this vault lies in the definitions, which are stated rather than implied, and in the four differentiated forms of checking, which the vault's own three checking instances can be measured against. Its cases carry the weight of a single practice, so what follows from them about transferability stays a claim of the vault rather than a finding of the source.
+The date in the representation identifies the draft. Every anchored paragraph matches the wording in the [manuscript at commit 1323060](https://github.com/DigitalHumanitiesCraft/Promptotyping/blob/1323060bbc74ec31cbabd65b14663d4871633c9f/knowledge/paper.md) of 9 August 2026. Four paragraphs (`p006`, `p020`, `p027` and `p068`) differ in wording from the [31 July text](https://github.com/DigitalHumanitiesCraft/Promptotyping/blob/3c9881f56978b67f7217f13447f76ab591878f8b/knowledge/paper.md).
+
+The draft distinguishes formal conformity, the assessment of individual outputs and the adequacy of the requirements themselves. The case reconstructions supply examples of where those judgements diverge. In particular, a reproducible error rate depends on the scope of its reference. The cited cases illustrate the distinction without estimating its frequency. Project histories outside these questions and claims about the wider corpus lie beyond the scope of this distillate.
 
 ## Related
 

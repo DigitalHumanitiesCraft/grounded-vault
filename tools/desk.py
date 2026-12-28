@@ -60,12 +60,20 @@ def case(example: bool) -> dict:
     text = read(root / (chapter + ".md"))
     note = "1" if example else "24"
     marker = f"[^{note}]"
-    (paragraph,) = [
-        line
-        for line in text.splitlines()
-        if line.endswith(marker) and line.count(marker) == (1 if example else 2)
+    # The abstract cites the same assertion. Only show sentences from the
+    # named section and keep adjacent notes attached to their own sentences.
+    heading = (
+        "# Entity definition" if example else "## Findings from the first review pass"
+    )
+    section = text.split("\n" + heading + "\n", 1)[1]
+    section = re.split(r"^#|^\[\^\d+\]:", section, maxsplit=1, flags=re.M)[0]
+    sentences = [
+        sentence.strip()
+        for sentence, notes in re.findall(r"([^\n]+?)((?:\[\^\d+\])+)", section)
+        if marker in notes
     ]
-    sentences = [s.strip() for s in paragraph.split(marker) if s.strip()]
+    if not sentences:
+        raise ValueError(f"No sentence with {marker} in {heading}")
     (assertion,) = re.findall(
         r"^" + re.escape(marker) + r": Grounded in \[\[(30_assertions/[\w-]+)\]\]\.",
         text,

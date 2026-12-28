@@ -14,7 +14,11 @@ def test_paper_chain():
         "assertion": [20, 87],
         "chapter": [1, 9],
     }
-    assert "checking work" in data["sentences"][1]
+    first, distribution, share = data["sentences"]
+    assert first.startswith("In the source instance") and "501 pairs" in first
+    assert "405 pairs" in distribution and "assertions" in distribution
+    assert "80.8% of the reported pairs" in share
+    assert all("[^" not in sentence for sentence in data["sentences"])
     assert "transcribed" in data["scope"]
     assert len(data["checks"]) == 3
     assert not any(c["review"] for c in data["checks"])

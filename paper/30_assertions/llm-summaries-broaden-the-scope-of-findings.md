@@ -1,30 +1,31 @@
 ---
 type: assertion
 topics: ["[[Verification]]"]
-status: validated
+status: grounded
 checked:
-  validation: 2026-08-10
-  machine-review: 2026-08-10
+  validation: 2026-12-28
 grounding:
-  - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s2]]"
-  - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s3]]"
+  - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s11]]"
+  - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s12]]"
   - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s5]]"
+  - "[[20_distillates/documents/generalization-bias-llm-summarization-2025#^s3]]"
 contested-with: []
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-28
 ---
 
-# LLM summaries broaden the scope of findings
+# Scope changes in scientific summaries depend on the comparison
 
 ## Statement
 
-Model written summaries of scientific texts state conclusions in a wider scope than the originals do. Across all models combined the summaries were twice as likely to contain generalized conclusions as the original abstracts, in a regression controlling for temperature, prompt and test condition, and most tested models produced broader generalizations even when explicitly prompted for accuracy, with DeepSeek, ChatGPT-4o and LLaMA 3.3 70B overgeneralizing in 26 to 73% of cases. The prompt asking for accuracy roughly doubled the likelihood of a generalized conclusion against the simple prompt, with an odds ratio of 1.90.
+In the scientific summarisation study, the researchers distinguished the aggregate prevalence of general conclusions from cases where a summary introduced a generalisation absent from its source. In the pooled comparison, general conclusions were more frequent among 4,300 model summaries than among the source abstracts after adjustment for temperature, prompt and test condition. The most frequent broadening across tested models and prompts replaced a quantified statement with a generic one. The estimated odds of a general conclusion were higher with the study’s accuracy prompt than with its simple prompt (odds ratio 1.90, 95% confidence interval 1.11 to 3.26).
 
 ## Support
 
-- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s2]] — establishes that most tested models generalize beyond the original text under an accuracy prompt and supplies the 26 to 73% range for three of them.
-- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s3]] — supplies the aggregate effect, twice the likelihood of a generalized conclusion against the original abstracts, under the stated controls.
-- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s5]] — supplies the counterintuitive prompt effect, the accuracy instruction roughly doubling the rate at an odds ratio of 1.90.
+- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s11]] Defines the aggregate and paired comparisons.
+- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s12]] Identifies the most frequent transition.
+- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s5]] Specifies the outcome, prompt contrast and uncertainty.
+- [[20_distillates/documents/generalization-bias-llm-summarization-2025#^s3]] Gives the sample and direction of the adjusted comparison.
 
 ## Related
 

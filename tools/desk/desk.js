@@ -52,7 +52,7 @@ function historyView() {
   if (picker.selectedIndex < 0) selected = picker.value = "";
   el("examined").hidden = !selected;
   el("examined").textContent = selected ? list.find(r=>r.id===selected).draft : current.sentences[index];
-  el("suggest").hidden = !!selected || !!current.original || index !== 1;
+  el("suggest").hidden = !!selected || !!current.original || index !== current.sentences.length-1;
   const latest = list.find(r=>r.parent===selected);
   const followup = latest?.draft && list.find(r=>r.parent===latest.id);
   el("status").textContent = !latest ? "Noch offen" : latest.version === current.version ?
@@ -74,8 +74,8 @@ function selectSentence(i) {
   el("comment").textContent = current.original ?
     "Im Auszug steht „some fixed aspects“. Prüfe, ob die Kurzfassung deutlich macht, dass nur einzelne Aspekte festliegen müssen." :
     i === 0 ? "Die Zahlen stammen aus Agentenberichten. Jede Zeile steht für ein Dokument. Vergleiche die Zahl der Zeilen und die Summe der Prüfpaare getrennt." :
-    "Die Tabelle zählt Prüfpaare. Für einen Vergleich des Zeitaufwands fehlen Messungen. Der Ausdruck „checking work“ lässt beide Lesarten zu.";
-  el("suggest").hidden = !!current.original || i !== 1;
+    i === 1 ? "Vergleiche für jede Ebene die Zahl der Dokumente mit der Summe der gemeldeten Prüfpaare." :
+    "Der Anteil bezieht sich auf die gemeldeten Prüfpaare. Wie viel Zeit ihre Prüfung beanspruchte, wurde hier nicht erfasst.";
   historyView();
 }
 function totals() {
@@ -129,7 +129,7 @@ function showCase() {
     const b = add(el("paragraph"),"button",s+" ","en");
     b.onclick = () => { if (index !== i && safeToLeave()) selectSentence(i); };
   });
-  el("hint").textContent = example ? "Der Satz ist zur Prüfung ausgewählt." : "Wähle einen Satz im Absatz. Beide verweisen auf dieselbe Assertion.";
+  el("hint").textContent = example ? "Der Satz ist zur Prüfung ausgewählt." : "Wähle einen Satz. Alle verweisen auf dieselbe Assertion.";
   let matches = 0;
   current.checks.forEach((c,i) => {
     const name = i ? "Verdichtung "+i : "Assertion";

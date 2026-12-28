@@ -3,28 +3,35 @@ type: assertion
 topics: ["[[Verification]]"]
 status: grounded
 checked:
-  validation: 2026-08-10
-  machine-review: 2026-08-10
+  validation: 2026-12-28
 grounding:
+  - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s1]]"
+  - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s15]]"
+  - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s16]]"
   - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s2]]"
   - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s3]]"
-  - "[[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s1]]"
+  - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s5]]"
+  - "[[20_distillates/documents/fabricated-citations-chatgpt-2023#^s14]]"
 contested-with: []
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-12-28
 ---
 
-# Invented references in chat models and residual hallucination in legal retrieval tools
+# Fabricated entries and incorrect details in generated bibliographies
 
 ## Statement
 
-Of the works cited in papers written by GPT-3.5, 55% do not exist as works that have been published, presented, posted or otherwise publicly disseminated, and of the works cited by GPT-4 the share is 18%. Three commercial legal research tools of two providers hallucinate between 17% and 33% of the time, a rate their study reports as reduced relative to the general purpose chatbot GPT-4.
+In 84 papers generated in April 2023, the researchers counted 636 bibliographic entries. They classified 55% of GPT-3.5 references and 18% of GPT-4 references as fabricated. Among references to real works, 43% and 24% respectively contained substantive errors. The most frequent such errors in GPT-4 references concerned numerical details.
 
 ## Support
 
-- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s2]] — supplies the 55% fabrication rate for GPT-3.5 together with the definition of a fabricated work as one never publicly disseminated.
-- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s3]] — supplies the 18% fabrication rate for GPT-4, which shows the failure persists across model versions without source binding.
-- [[20_distillates/documents/legal-ai-research-tools-hallucination-2025#^s1]] — supplies the 17% to 33% hallucination range of the commercial systems and the reported reduction against GPT-4.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s1]] Gives the numbers of papers and references.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s15]] Distinguishes bibliography entries from markers in the text.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s16]] Dates the collection.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s2]] Defines fabrication and reports the GPT-3.5 result.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s3]] Reports the GPT-4 result.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s5]] Limits the error comparison to real works.
+- [[20_distillates/documents/fabricated-citations-chatgpt-2023#^s14]] Identifies volume, issue, page and year errors.
 
 ## Related
 
