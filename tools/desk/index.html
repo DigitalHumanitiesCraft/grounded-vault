@@ -4,15 +4,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounded Vault | Textprüfung</title>
 
+<link rel="stylesheet" href="/desk.css">
 <script defer src="/desk.js"></script>
+<script defer src="/practice.js"></script>
 <header><div class="wrap"><strong>Grounded Vault</strong>
-<select id="case" disabled aria-label="Text wählen">
+<button id="mode" disabled>Prüffälle</button><select id="case" disabled aria-label="Text wählen">
 <option value="0">Manuskript / Erster Prüflauf</option>
 <option value="1">Kontrollfall / PROV-DM</option>
 </select>
-<button id="export" disabled>Protokoll exportieren</button></div></header>
+<button id="export" aria-label="Protokoll exportieren" disabled>Export</button></div></header>
 <main class="wrap">
 <p id="alert" role="alert"></p>
+<div id="practice" hidden>
+<div class="spread">
+<article>
+<small id="progress"></small>
+<h1 id="subject" tabindex="-1"></h1>
+<blockquote id="claim"></blockquote>
+</article>
+<section>
+<small>Konstruierter Prüffall</small>
+<h2>Beleg</h2>
+<p id="source"></p>
+</section>
+</div>
+<form id="answer">
+<div><h2>Welche Aussage erlaubt der Beleg?</h2>
+<p class="hint">„Offen“ bedeutet, dass der Beleg weder eine Bestätigung noch einen Widerspruch erlaubt.</p></div>
+<div>
+<p class="hint">Dein erstes Urteil pro Fall bleibt in diesem Browser gespeichert. Danach siehst du einen begründeten Bewertungsvorschlag.</p>
+<fieldset id="options"><legend>Dein Urteil</legend>
+<label><input required name="rating" type="radio" value="Belegt">Belegt</label>
+<label><input name="rating" type="radio" value="Offen">Offen</label>
+<label><input name="rating" type="radio" value="Widerlegt">Widerlegt</label>
+</fieldset>
+<label for="explain">Begründung</label>
+<textarea id="explain" required rows="2"></textarea>
+<button id="compare" class="primary">Mit dem Referenzurteil vergleichen</button>
+<div id="feedback" role="status"></div>
+<div class="actions"><button id="back" type="button">Zurück</button><button type="button" id="next">Weiter</button></div>
+<details id="score"><summary>Auswertung</summary><div id="results"></div></details>
+<p class="hint">Die Auswertung vergleicht nur die Wahl der Kategorie. Deine Begründung bleibt zur fachlichen Durchsicht im Export.</p>
+</div>
+</form>
+</div>
 <div id="workspace" hidden>
 <div class="spread">
 <article>

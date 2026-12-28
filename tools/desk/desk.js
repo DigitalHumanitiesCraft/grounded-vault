@@ -1,5 +1,12 @@
 "use strict";
 const el = id => document.getElementById(id);
+async function loadData(path) {
+  const snapshot = el("snapshot");
+  if (snapshot) return JSON.parse(snapshot.textContent)[path];
+  const response = await fetch(path);
+  if (!response.ok) throw Error("Unavailable resource");
+  return response.json();
+}
 const form = el("decision");
 const key = "grounded-vault.decisions.v1";
 let cases, current, index, dirty = false, selected = "";
@@ -36,18 +43,20 @@ function historyView() {
   history.replaceChildren();
   const list = log().filter(r => r.chapter === current.chapter && r.sentence === index + 1).reverse();
   el("historyTitle").textContent = "Verlauf für diesen Satz (" + list.length + ")";
-    const picker = el("version");
+  const picker = el("version");
   picker.replaceChildren(new Option("Original", ""));
   for (const r of list.filter(r=>r.version === current.version && r.draft)) {
     picker.add(new Option("Vorschlag vom " + new Date(r.date).toLocaleString("de-AT"),r.id));
   }
   picker.value = selected;
   if (picker.selectedIndex < 0) selected = picker.value = "";
+  el("examined").hidden = !selected;
   el("examined").textContent = selected ? list.find(r=>r.id===selected).draft : current.sentences[index];
   el("suggest").hidden = !!selected || !!current.original || index !== 1;
   const latest = list.find(r=>r.parent===selected);
+  const followup = latest?.draft && list.find(r=>r.parent===latest.id);
   el("status").textContent = !latest ? "Noch offen" : latest.version === current.version ?
-    latest.choice + (latest.draft ? " / Neufassung offen" : "") : "Belege oder Text geändert. Erneut prüfen.";
+    latest.choice + (followup ? " / Neufassung beurteilt" : latest.draft ? " / Neufassung offen" : "") : "Belege oder Text geändert. Erneut prüfen.";
   for (const r of list) {
     add(history,"strong",r.choice + " / " + new Date(r.date).toLocaleString("de-AT"));
     if (r.version !== current.version) add(history,"p","Früherer Stand der Belegkette");
@@ -126,7 +135,7 @@ function showCase() {
     const name = i ? "Verdichtung "+i : "Assertion";
     add(el("steps"),"strong",name);
     add(el("steps"),"p",c.statement,"en");
-    add(el("steps"),"code",c.id);
+    add(el("steps"),"code",c.id.split("<-")[0]);
     add(el("steps"),"code",c.anchor);
     if (c.review) {
       matches++;
@@ -146,7 +155,7 @@ function showCase() {
     add(el("records"),"pre",current.original,"en");
   } else totals();
   selectSentence(current.sentences.length-1);
-  el("workspace").hidden = false;
+  el("workspace").hidden = !el("practice").hidden;
 }
 form.oninput = e => { if (e.target !== el("version")) changed(); };
 el("version").onchange = () => {
@@ -184,14 +193,15 @@ form.onsubmit = event => {
   }
 };
 el("export").onclick = () => {
+  if (dirty && !confirm("Nur gespeicherte Urteile exportieren? Die Eingabe bleibt offen.")) return;
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({cases,decisions:log()},null,2)],{type:"application/json"}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({cases,decisions:log(),practice:attempts()},null,2)],{type:"application/json"}));
   a.download = "grounded-vault-review.json";
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 window.onbeforeunload = e => { if (dirty) { e.preventDefault(); e.returnValue = true; } };
 window.onstorage = e => { if (current && e.key === key) historyView(); };
-fetch("/cases").then(r=>r.json()).then(data=>{cases=data;showCase();el("case").disabled=false;el("export").disabled=false;}).catch(()=>{
-  el("alert").textContent = "Belegkette oder lokaler Verlauf nicht lesbar. Bitte prüfe Quelldateien und Browserspeicher.";
+const ready = loadData("/cases").then(data=>{cases=data;showCase();el("case").disabled=false;el("export").disabled=false;return true;}).catch(()=>{
+  el("alert").textContent = "Belegkette oder lokaler Verlauf nicht lesbar. Bitte prüfe Quelldateien und Browserspeicher.";return false;
 });

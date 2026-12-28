@@ -1,0 +1,98 @@
+[
+  {
+    "id":"coverage",
+    "title":"Register",
+    "source":"Für 60 der 100 Objekte gibt es eine Kennung. Bei 48 dieser 60 ist die Herkunft bekannt. Alle 48 stammen aus Europa. Für die übrigen Objekte fehlen Angaben zur Herkunft.",
+    "claim":"Keines der 100 Objekte stammt aus Asien.",
+    "expected":"Offen",
+    "why":"Für 52 Objekte fehlt die Herkunft. Eine Kennung allein verrät sie nicht. Die Aussage lässt sich auf die 48 zugeordneten Objekte begrenzen."
+  },
+  {
+    "id":"scope",
+    "title":"Versuchsreihe",
+    "source":"Der Bericht nennt drei erfolgreich erprobte Verfahren. Wie viele Verfahren zur Auswahl standen, ist unbekannt.",
+    "claim":"Mehrere Verfahren wurden erfolgreich erprobt.",
+    "expected":"Belegt",
+    "why":"Die drei Beispiele genügen für „mehrere“. Eine Mehrheit ließe sich erst mit einer Grundgesamtheit prüfen."
+  },
+  {
+    "id":"proposal",
+    "title":"Änderungsantrag",
+    "source":"Das Protokoll dokumentiert den Antrag auf eine zusätzliche Suchoption. Der Antrag soll in der nächsten Sitzung beraten werden.",
+    "claim":"Die Suchoption ist bereits verfügbar.",
+    "expected":"Offen",
+    "why":"Ein Antrag dokumentiert den Wunsch. Für die Verfügbarkeit fehlen eine Versionsangabe und ein Nachweis der Umsetzung."
+  },
+  {
+    "id":"attribution",
+    "title":"Sprecherzuordnung",
+    "source":"Im gemeinsamen Bericht steht „Wir haben die Karten neu geordnet.“ Im Katalog ist nur die Redaktion verzeichnet.",
+    "claim":"Die Redaktion hat die Karten eigenhändig neu geordnet.",
+    "expected":"Offen",
+    "why":"Die redaktionelle Zuständigkeit identifiziert die handelnde Gruppe nicht. Eine vorsichtige Fassung schreibt die Aussage dem Bericht zu."
+  },
+  {
+    "id":"negation",
+    "title":"Lesarten",
+    "source":"Fassung A enthält „Der Betrag ist nicht fällig.“ In Fassung B steht „Der Betrag ist fällig.“",
+    "claim":"Beide Fassungen stimmen über die Fälligkeit überein.",
+    "expected":"Widerlegt",
+    "why":"Die Negation kehrt die Aussage um. Wie der Unterschied entstand, bleibt offen."
+  },
+  {
+    "id":"synthesis",
+    "title":"Zwei Verzeichnisse",
+    "source":"Verzeichnis A führt „Musik“ und „Tanz“ gleichrangig auf. In Verzeichnis B steht „Tanz“ als Unterpunkt von „Musik“.",
+    "claim":"Beide Verzeichnisse nennen Tanz, nur B ordnet ihn der Musik unter.",
+    "expected":"Belegt",
+    "why":"Erst beide Einträge zusammen belegen die Gemeinsamkeit und die unterschiedliche Hierarchie."
+  },
+  {
+    "id":"certainty",
+    "title":"Katalogeintrag",
+    "source":"Der Katalog bezeichnet die Zuschreibung ausdrücklich als unsicher. Das Datenformat erlaubt die Werte „sicher“ und „unsicher“.",
+    "claim":"Der Katalog stuft die Zuschreibung als sicher ein.",
+    "expected":"Widerlegt",
+    "why":"„Sicher“ ist ein zulässiger Feldwert. Er widerspricht hier dem Katalog."
+  },
+  {
+    "id":"trace",
+    "title":"Begutachtung",
+    "source":"Im öffentlich einsehbaren Protokoll fehlt ein Kommentar. Das Protokoll erfasst nur öffentliche Kommentare.",
+    "claim":"Die Arbeit wurde nie begutachtet.",
+    "expected":"Offen",
+    "why":"Das Protokoll sagt nichts über andere Formen der Begutachtung aus."
+  },
+  {
+    "id":"version",
+    "title":"Fassungsvergleich",
+    "source":"Der Prüflauf dokumentiert Version A. In Version B wurde die Sortierung geändert. Für Version B liegt kein Prüfbericht vor.",
+    "claim":"Der dokumentierte Prüflauf bezieht sich auf Version B.",
+    "expected":"Widerlegt",
+    "why":"Der Bericht bezeichnet A als geprüfte Fassung. Ob jemand B später geprüft hat, bleibt offen."
+  },
+  {
+    "id":"comparison",
+    "title":"Vergleich",
+    "source":"In Lauf A zählen nur signierte Stücke. In Lauf B zählen auch zugeschriebene Stücke. Lauf B nennt mehr Treffer.",
+    "claim":"Lauf B nennt mehr Treffer unter einer weiter gefassten Bedingung.",
+    "expected":"Belegt",
+    "why":"Trefferzahl und Bedingung stehen im Protokoll. Die Änderung erlaubt keinen Schluss auf die Überlegenheit eines Verfahrens."
+  },
+  {
+    "id":"quantity",
+    "title":"Aufwand",
+    "source":"Die Gruppe meldete für Abschnitt A doppelt so viele Prüfpaare wie für B. Zeiten hat sie nicht erfasst.",
+    "claim":"Für Abschnitt A brauchte die Gruppe doppelt so viel Zeit wie für B.",
+    "expected":"Offen",
+    "why":"Die Zahl der Paare ist dokumentiert. Die Dauer pro Paar kann unterschiedlich sein."
+  },
+  {
+    "id":"context",
+    "title":"Abschnittsgrenze",
+    "source":"Im markierten Absatz steht „Die beiden Ausnahmen sind“. Der nächste Absatz lautet „Karten und Pläne.“",
+    "claim":"Aus beiden Absätzen zusammen ergeben sich Karten und Pläne als Ausnahmen.",
+    "expected":"Belegt",
+    "why":"Beide Absätze zusammen bilden den Beleg. Für die Wiederverwendung ist auch der zweite Absatz zu verankern."
+  }
+]

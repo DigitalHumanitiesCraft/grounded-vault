@@ -1,0 +1,95 @@
+@layer reset, base, tokens, layout, components, utilities;
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --paper:light-dark(oklch(98.6% .005 90),oklch(21% .015 200));
+    --ink:light-dark(oklch(23% .028 212),oklch(96% .008 90));
+    --sea:light-dark(oklch(40% .078 186),oklch(83% .095 179));
+    --quiet:color-mix(in oklch,var(--ink) 76%,var(--paper));
+    --hair:color-mix(in oklch,var(--ink) 25%,var(--paper));
+    --wash:color-mix(in oklch,var(--sea) 12%,var(--paper));
+    --mark:light-dark(oklch(92% .094 86),oklch(42% .069 75));
+    --serif:Georgia,"Times New Roman",serif;
+    --gap:clamp(1.25rem,4vw,4rem);
+  }
+}
+@layer reset {
+  * {box-sizing:border-box}
+  body,h1,h2,p,blockquote,fieldset {margin:0}
+  button,select,textarea {font:inherit;color:inherit;background:var(--paper)}
+  [hidden] {display:none}
+}
+@layer base {
+  body {font:1rem/1.5 "Segoe UI",sans-serif;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+  h1,h2 {font:normal clamp(1.65rem,3vw,2.4rem)/1.14 var(--serif);text-wrap:balance}
+  h2 {font-size:clamp(1.5rem,2.3vw,1.9rem)}
+  small {display:block;font-size:.8rem;font-weight:650;letter-spacing:.075em;text-transform:uppercase;color:var(--sea);margin-bottom:.85rem}
+  button,select,textarea {border:1px solid var(--quiet);border-radius:.3rem;padding:.55rem .85rem;max-width:100%;min-height:44px}
+  button,select,summary,label:has(input) {cursor:pointer}
+  button:hover,summary:hover {background:var(--wash)}
+  button:disabled {opacity:.6;cursor:default}
+  :focus-visible {outline:3px solid var(--sea);outline-offset:3px}
+  details {border-top:1px solid var(--hair)}
+  summary {padding:.75rem 0;color:var(--sea);font-weight:600}
+  details[open] {padding-bottom:1rem}
+  code,pre {display:block;white-space:pre-wrap;font-size:.88rem;color:var(--quiet)}
+  details p,blockquote {margin:.6rem 0}
+  details strong {display:block;margin-top:.85rem}
+  table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+  th,td {padding:.6rem .26rem;text-align:right}
+  th:first-child,td:first-child {text-align:left}
+  thead {font-size:.875rem;color:var(--quiet)}
+  tbody th {font-weight:400}
+  tfoot {border-top:1px solid var(--hair)}
+}
+@layer layout {
+  .wrap {width:min(90%,80rem);margin:auto;container-type:inline-size}
+  header .wrap,.actions,fieldset {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem}
+  header .wrap {padding:1rem 0}
+  .spread,form {display:grid;gap:var(--gap);padding-block:clamp(1.6rem,3vw,3rem)}
+  article,section,form>div {min-width:0}
+  @container (width >= 56rem) {
+    .spread {grid-template-columns:1.15fr 1fr}
+    section {border-left:1px solid var(--hair);padding-left:var(--gap)}
+    form {grid-template-columns:1fr 2fr}
+  }
+  @container (width < 31rem) {
+    header strong {flex:1 0 auto;white-space:nowrap}
+    header button,header select {font-size:1rem;padding:.4rem}
+    #export {font-size:.9rem;border:0;text-decoration:underline}
+    #case {width:100%;order:1}
+    table {font-size:.87rem}
+    thead {font-size:.78rem}
+    th,td {padding:.5rem .1rem}
+    fieldset {gap:0 .8rem}
+  }
+}
+@layer components {
+  header {border-bottom:1px solid var(--hair)}
+  header strong {font:bold 1.45rem var(--serif);margin-right:auto;color:var(--sea)}
+  #mode {border:0;color:var(--sea);font-weight:600}
+  #paragraph,blockquote,#source {font:clamp(1.2rem,1.52vw,1.48rem)/1.58 var(--serif);margin-top:1.35rem}
+  #paragraph button {display:inline;padding:0;border:0;border-radius:0;text-align:left;background:transparent}
+  #paragraph button[aria-pressed=true] {background:var(--mark)}
+  #paragraph button:hover {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  .hint {font-size:.93rem;color:var(--quiet);margin:1rem 0}
+  #evidence tbody tr:first-child,.finding {color:var(--sea)}
+  #evidence tbody tr:first-child {background:var(--wash)}
+  .finding {font:1.22rem/1.4 var(--serif);margin:1rem 0}
+  #records {max-height:24rem;overflow:auto}
+  #records td:nth-child(2) {text-align:left}
+  form {border-top:2px solid var(--sea)}
+  #status {margin-top:.65rem;color:var(--sea)}
+  fieldset {padding:0;border:0;min-width:0;margin:.6rem 0 1rem}
+  legend,label[for] {font-weight:600;padding:0}
+  fieldset label {display:flex;align-items:center;gap:.45rem;min-height:44px}
+  input {width:1.2rem;height:1.2rem;margin:0;accent-color:var(--sea)}
+  textarea {display:block;width:100%;resize:vertical;margin:.4rem 0 1rem}
+  .primary {background:var(--sea);color:var(--paper);font-weight:600}
+  .primary:hover {background:var(--ink)}
+  #history p {white-space:pre-wrap}
+  #version {display:block;margin:.4rem 0 1rem}
+  #feedback:not(:empty) {padding:1rem;background:var(--wash)}
+  #answer .actions {margin:1rem 0}
+  #results button {display:block;text-align:left;border:0}
+}

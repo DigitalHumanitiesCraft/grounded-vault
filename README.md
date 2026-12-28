@@ -25,6 +25,14 @@ These commands check the reference repository before instantiation. The root che
 
 The empty template deliberately reports placeholder, empty-chain and missing-output warnings. The [public worked example](examples/prov-entity/README.md) follows a selected W3C PROV-DM excerpt through every content layer and gives the commands for source inventory, chapter validation and independent machine review. Its source is present locally and retains the W3C document terms. The synthetic fixtures in `tests/fixtures/` test the schema with fictional material.
 
+## Local reading desk
+
+The German-language desk opens the methods paper at footnote 24 and the PROV-DM example at its definition. Select a sentence, inspect the evidence and record a reasoned judgement. A proposed revision receives a separate judgement. The repository files and their verification status remain unchanged.
+
+Run `uv run python tools/desk.py` and open [the local desk](http://127.0.0.1:18746/). For a self-contained snapshot, run `uv run python tools/desk_copy.py PATH` with an unused HTML file path outside the repository. The copy embeds the selected texts and evidence as they stand at build time.
+
+The practice view records the first response to each constructed case and compares its category with a proposed reference judgement. The comparison leaves the reasoning for human assessment. It provides no measure of model accuracy. Browser storage is local to the origin or file and may be cleared or unavailable. Export the JSON to preserve the evidence, answers and revisions. Exports can contain private notes.
+
 ## Layers
 
 The numbered chain runs `00_sources → 10_markdown → 20_distillates → 30_assertions → 40_output`, and each layer is checkable on its own. The rules that bind the layers to each other are set out in `knowledge/schema.md` § Layer model.

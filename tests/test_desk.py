@@ -46,3 +46,47 @@ def test_reject_incomplete_or_duplicate_rows():
     ]:
         with pytest.raises(ValueError):
             desk.counts(invalid)
+
+
+def test_snapshot_contains_only_inert_evidence(monkeypatch):
+    import json
+    import re
+
+    import desk_copy
+
+    original = desk.case
+    attack = "</script><script>alert(1)</script>"
+    monkeypatch.setattr(
+        desk, "case", lambda flag: {**original(flag), "untrusted": attack}
+    )
+    page = desk_copy.render()
+    assert attack not in page
+    assert 'src="/' not in page
+    payload = json.loads(re.search(r'id="snapshot">(.*?)</script>', page).group(1))
+    assert payload["/cases"][0]["untrusted"] == attack
+    tasks = payload["/tasks.json"]
+    assert len({t["id"] for t in tasks}) == len(tasks)
+    assert {t["expected"] for t in tasks} == {"Belegt", "Widerlegt", "Offen"}
+    assert all(t["source"] and t["why"] and t["claim"] for t in tasks)
+
+
+def test_desk_serves_only_local_assets():
+    from io import BytesIO
+
+    def request(path, host="127.0.0.1:18746"):
+        handler = desk.Handler.__new__(desk.Handler)
+        handler.headers = {"Host": host}
+        handler.path = path
+        handler.wfile = BytesIO()
+        handler.send_response = lambda status: setattr(handler, "status", status)
+        handler.send_error = handler.send_response
+        handler.send_header = lambda *args: None
+        handler.end_headers = lambda: None
+        handler.do_GET()
+        return handler.status, handler.wfile.getvalue()
+
+    for endpoint in [*desk.FILES, "/cases"]:
+        code, body = request(endpoint)
+        assert code == 200 and body
+    assert request("/../paper/CLAUDE.md")[0] == 404
+    assert request("/cases", "outside.invalid")[0] == 403

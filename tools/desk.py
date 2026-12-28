@@ -16,6 +16,9 @@ PORT = 18746
 DESK = Path(__file__).with_name("desk")
 FILES = {
     "/": ("index.html", "text/html"),
+    "/desk.css": ("desk.css", "text/css"),
+    "/tasks.json": ("tasks.json", "application/json"),
+    "/practice.js": ("practice.js", "text/javascript"),
     "/desk.js": ("desk.js", "text/javascript"),
 }
 
