@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded Vault | Textprüfung</title>
+
+<script defer src="/desk.js"></script>
+<header><div class="wrap"><strong>Grounded Vault</strong>
+<select id="case" disabled aria-label="Text wählen">
+<option value="0">Manuskript / Erster Prüflauf</option>
+<option value="1">Kontrollfall / PROV-DM</option>
+</select>
+<button id="export" disabled>Protokoll exportieren</button></div></header>
+<main class="wrap">
+<p id="alert" role="alert"></p>
+<div id="workspace" hidden>
+<div class="spread">
+<article>
+<small id="label"></small>
+<h1 id="title" lang="en"></h1>
+<div id="paragraph" lang="en"></div>
+<p class="hint" id="hint"></p>
+<details id="chain"><summary>Assertion und Verdichtung</summary><div id="steps"></div></details>
+<details id="machine"><summary id="reviewTitle"></summary><div id="reviews"></div></details>
+</article>
+<section>
+<small id="origin"></small>
+<h2 id="question"></h2>
+<div id="evidence"></div>
+<details id="raw"><summary id="rawtitle"></summary><div id="records"></div></details>
+<details id="reading"><summary>Fachlichen Hinweis einblenden</summary><p id="comment"></p>
+<button id="suggest">Vorschlag für die Neufassung einsetzen</button></details>
+</section>
+</div>
+<form id="decision">
+<div><h2 id="target"></h2><p id="status" role="status"></p></div>
+<div>
+<label for="version">Fassung wählen</label><select id="version"></select><blockquote id="examined" lang="en"></blockquote>
+<fieldset><legend>Urteil zur gewählten Fassung</legend>
+<label><input required type="radio" name="choice" value="Bestätigt">Bestätigen</label>
+<label><input type="radio" name="choice" value="Überarbeiten">Überarbeiten</label>
+<label><input type="radio" name="choice" value="Zurückgewiesen">Zurückweisen</label>
+</fieldset>
+<label for="reason">Begründung</label>
+<textarea id="reason" required rows="2"></textarea>
+<div id="revision" hidden><label for="draft">Neue Fassung zur erneuten Prüfung</label>
+<textarea id="draft" lang="en" rows="4"></textarea></div>
+<div class="actions"><button class="primary">Urteil speichern</button><button type="button" id="discard">Eingabe verwerfen</button></div>
+<p class="hint">Nur in diesem Browser gespeichert. Das Manuskript und sein Prüfstatus bleiben unverändert.</p>
+<details><summary id="historyTitle">Verlauf</summary><div id="history"></div></details>
+</div>
+</form>
+</div>
+</main>
+</html>
